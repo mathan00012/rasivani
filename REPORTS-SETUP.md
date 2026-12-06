@@ -65,7 +65,7 @@ Cloudflare dashboard → Workers & Pages → `rasivani` → **Settings → Varia
 | `MAIL_FROM` | `RasiVani <reports@rasivani.com>` |
 | `SUPPORT_EMAIL` | `hello@rasivani.com` |
 
-Then **Deployments → latest → Retry deployment** (variables only apply to new deployments). Nothing else changes: the `functions/` folder is picked up by Cloudflare Pages automatically, free plan included (100,000 requests a day).
+Click-by-click version with screenshots-free steps: see PAYMENTS-GO-LIVE.md. Then **Deployments → latest → Retry deployment** (variables only apply to new deployments). Nothing else changes: the `functions/` folder is picked up by Cloudflare Pages automatically, free plan included (100,000 requests a day).
 
 ## Step 5. Check it end to end
 
