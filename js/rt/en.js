@@ -13,7 +13,7 @@
   best_value: 'Best value',
   choose: 'Choose a report', gender: 'Gender', male: 'Male', female: 'Female',
   email: 'Email (we send the PDF here)', err_email: 'Please enter a valid email address.',
-  btn_preview: 'Show free preview', btn_buy: 'Unlock full report · ₹{price}',
+  btn_preview: 'Show free preview', btn_buy: 'Unlock full report · {price}',
   preview_head: 'Free preview', preview_note: 'The summary is free. The other sections open after payment.',
   locked: 'Opens after payment',
   teaser_yogas: '{n} yogas found in your chart',

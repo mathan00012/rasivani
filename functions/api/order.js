@@ -1,5 +1,5 @@
 // POST /api/order  { product, key, lang, email, name }  ->  { order_id, amount, key_id }
-import { PRICES, json, rzp, validKey, validEmail, cleanKey } from '../../lib/rv-pay.js';
+import { PRICES, json, rzp, validKey, validEmail, cleanKey, currencyFor, priceFor } from '../../lib/rv-pay.js';
 
 export async function onRequestPost({ request, env }) {
   if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) return json({ error: 'not_configured' }, 503);
@@ -7,11 +7,16 @@ export async function onRequestPost({ request, env }) {
   const product = String(b.product || '');
   if (!PRICES[product] || !validKey(b.key) || !validEmail(b.email)) return json({ error: 'bad_input' }, 400);
   try {
-    const order = await rzp(env, 'POST', '/orders', {
-      amount: PRICES[product], currency: 'INR', receipt: `rv-${Date.now().toString(36)}`,
-      notes: { product, key: b.key, lang: String(b.lang || 'en').slice(0, 5), email: b.email, name: String(b.name || '').slice(0, 60) }
-    });
-    return json({ order_id: order.id, amount: order.amount, key_id: cleanKey(env.RAZORPAY_KEY_ID) });
+    const notes = { product, key: b.key, lang: String(b.lang || 'en').slice(0, 5), email: b.email, name: String(b.name || '').slice(0, 60) };
+    const make = (currency) => rzp(env, 'POST', '/orders', { amount: priceFor(product, currency), currency, receipt: `rv-${Date.now().toString(36)}`, notes });
+    // Local currency first; if Razorpay refuses it, USD; then rupees.
+    const tries = [...new Set([currencyFor(request.cf && request.cf.country), 'USD', 'INR'])];
+    let order, lastErr;
+    for (const c of (tries[0] === 'INR' ? ['INR'] : tries)) {
+      try { order = await make(c); break; } catch (e) { lastErr = e; if (e.data && e.data.error && /auth/i.test(e.data.error.description || '')) break; }
+    }
+    if (!order) throw lastErr;
+    return json({ order_id: order.id, amount: order.amount, currency: order.currency, key_id: cleanKey(env.RAZORPAY_KEY_ID) });
   } catch (e) {
     console.log('razorpay order failed', e.message, JSON.stringify((e.data && e.data.error) || {}));
     // 500, not 502: Cloudflare swaps 502 replies for its own HTML error page

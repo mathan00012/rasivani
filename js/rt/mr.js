@@ -11,7 +11,7 @@
   pages_career: '10 विभाग', pages_marriage: '10 विभाग', pages_complete: '19 विभाग', best_value: 'सर्वोत्तम मूल्य',
   choose: 'अहवाल निवडा', gender: 'लिंग', male: 'पुरुष', female: 'स्त्री',
   email: 'ईमेल (PDF इथे पाठवू)', err_email: 'कृपया योग्य ईमेल पत्ता लिहा.',
-  btn_preview: 'मोफत झलक दाखवा', btn_buy: 'पूर्ण अहवाल उघडा · ₹{price}',
+  btn_preview: 'मोफत झलक दाखवा', btn_buy: 'पूर्ण अहवाल उघडा · {price}',
   preview_head: 'मोफत झलक', preview_note: 'सारांश मोफत आहे. इतर विभाग पैसे भरल्यानंतर उघडतील.', locked: 'पैसे भरल्यानंतर उघडेल',
   teaser_yogas: 'तुमच्या कुंडलीत {n} योग सापडले', teaser_periods: '{n} शुभ काळ सापडले', teaser_match: '{n} चांगली जुळणारी नक्षत्रे',
   teaser_mangal: 'लग्न, चंद्र आणि शुक्रावरून अपवादांसह तपासले',

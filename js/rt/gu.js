@@ -12,7 +12,7 @@
   pages_career: '10 વિભાગ', pages_marriage: '10 વિભાગ', pages_complete: '19 વિભાગ', best_value: 'સૌથી ફાયદાકારક',
   choose: 'રિપોર્ટ પસંદ કરો', gender: 'જાતિ', male: 'પુરુષ', female: 'સ્ત્રી',
   email: 'ઇમેઇલ (PDF અહીં મોકલીશું)', err_email: 'કૃપા કરીને સાચું ઇમેઇલ સરનામું લખો.',
-  btn_preview: 'મફત ઝલક જુઓ', btn_buy: 'આખો રિપોર્ટ ખોલો · ₹{price}',
+  btn_preview: 'મફત ઝલક જુઓ', btn_buy: 'આખો રિપોર્ટ ખોલો · {price}',
   preview_head: 'મફત ઝલક', preview_note: 'સારાંશ મફત છે. બાકીના વિભાગ ચુકવણી પછી ખૂલશે.', locked: 'ચુકવણી પછી ખૂલશે',
   teaser_yogas: 'તમારી કુંડળીમાં {n} યોગ મળ્યા', teaser_periods: '{n} શુભ સમય મળ્યા', teaser_match: 'સારો મેળ ધરાવતાં {n} નક્ષત્ર મળ્યાં',
   teaser_mangal: 'લગ્ન, ચંદ્ર અને શુક્ર પરથી, અપવાદો સાથે તપાસ્યું',
