@@ -311,7 +311,7 @@ prose('terms.html', 'Terms of use', `<h1>Terms of use</h1>
 <p>Last updated: ${SITE.updated}</p>
 <p>${SITE.name} (${SITE.url}) is run by ${SITE.seller}. By using the site you agree to these terms.</p>
 <h2>What we offer</h2>
-<p>Free tools (birth chart, porutham, panchangam, rasi palan) and paid detailed reports: Birth Report (₹49), Career &amp; Money Report (₹49), Marriage &amp; Mangal Dosha Report (₹49) and the Full Life Pack (₹99, all three reports plus more sections). Each is a one-time payment, not a subscription. Prices are in Indian rupees and include all taxes. Each paid report is a computer-generated document made from the birth details you enter, using traditional rules of Vedic astrology.</p>
+<p>Free tools (birth chart, porutham, panchangam, rasi palan) and paid detailed reports: Birth Report (₹49), Career &amp; Money Report (₹49), Marriage &amp; Mangal Dosha Report (₹49) and the Full Life Pack (₹99, all three reports plus more sections). Each is a one-time payment, not a subscription. Prices are in Indian rupees and include all taxes. Buyers outside India pay 4.99 (single report) or 9.99 (Full Life Pack) in their local currency, shown before payment; card payments are processed by Razorpay. Each paid report is a computer-generated document made from the birth details you enter, using traditional rules of Vedic astrology.</p>
 <h2>Nature of astrology</h2>
 <p>Astrology is a traditional belief system, not a science. Reports are for cultural and personal interest. They do not predict events with certainty and are not medical, legal, financial, career or relationship advice. Do not make important decisions on the basis of a report alone. You must be 18 or older to buy a report.</p>
 <h2>Your responsibilities</h2>

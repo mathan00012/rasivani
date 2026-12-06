@@ -12,7 +12,7 @@
   pages_career: '10 खंड', pages_marriage: '10 खंड', pages_complete: '19 खंड', best_value: 'सबसे किफ़ायती',
   choose: 'रिपोर्ट चुनें', gender: 'लिंग', male: 'पुरुष', female: 'महिला',
   email: 'ईमेल (PDF यहीं भेजी जाएगी)', err_email: 'कृपया सही ईमेल पता लिखें।',
-  btn_preview: 'मुफ़्त झलक देखें', btn_buy: 'पूरी रिपोर्ट खोलें · ₹{price}',
+  btn_preview: 'मुफ़्त झलक देखें', btn_buy: 'पूरी रिपोर्ट खोलें · {price}',
   preview_head: 'मुफ़्त झलक', preview_note: 'सारांश मुफ़्त है। बाकी खंड भुगतान के बाद खुलेंगे।', locked: 'भुगतान के बाद खुलेगा',
   teaser_yogas: 'आपकी कुंडली में {n} योग मिले', teaser_periods: '{n} शुभ समय मिले', teaser_match: '{n} अच्छे मेल वाले नक्षत्र मिले',
   teaser_mangal: 'लग्न, चंद्र और शुक्र से जाँचा गया, अपवादों सहित',

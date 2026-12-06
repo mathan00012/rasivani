@@ -14,6 +14,14 @@
   let RV, product = 'complete', current = null; // current = { inp, f, meta, key, unlocked, pid, token, email }
 
   const lang = () => RV.lang();
+  // Local price (₹ in India, 4.99 / 9.99 in the buyer's currency elsewhere). The server decides again at checkout.
+  let PRICE = null;
+  const money = (k) => (PRICE && PRICE.prices[k] ? PRICE.symbol + PRICE.prices[k] : '₹' + ReportText.PRODUCTS[k].price);
+  fetch('/api/price').then((x) => (x.ok ? x.json() : null)).then((p) => { if (p && p.prices) { PRICE = p; paintPrices(); } }).catch(() => {});
+  function paintPrices() {
+    $$('.prod').forEach((el) => { const pr = $('.prod-price', el); if (pr) pr.textContent = money(el.dataset.product); });
+    const buy = $('#rep-buy'); if (buy && window.RT) buy.textContent = r('btn_buy', { price: money(current ? current.product : product) });
+  }
   const loaded = {};
   function loadScript(src) {
     if (!loaded[src]) loaded[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete loaded[src]; rej(new Error('load ' + src)); }; document.head.appendChild(s); });
@@ -28,7 +36,8 @@
   };
   function paintStatic() {
     $$('[data-rt]').forEach((el) => { el.textContent = r(el.dataset.rt, el.dataset.price ? { price: el.dataset.price } : null); });
-    const buy = $('#rep-buy'); if (buy) buy.textContent = r('btn_buy', { price: ReportText.PRODUCTS[product].price });
+    const buy = $('#rep-buy'); if (buy) buy.textContent = r('btn_buy', { price: money(product) });
+    paintPrices();
     // Products that need the v2 report text are hidden in languages that don't have it yet
     const avail = ReportText.productsFor(lang());
     $$('.prod').forEach((el) => { el.hidden = !avail.includes(el.dataset.product); });
@@ -61,7 +70,7 @@
     const html = ReportText.render(current.f, current.meta, lang(), current.product, !unlocked);
     const payBox = unlocked ? '' : `<div class="pay-box">
         <p class="pay-head"><strong>${esc(r('preview_head'))}</strong> · ${esc(r('preview_note'))}</p>
-        <button type="button" class="btn" id="rep-buy">${esc(r('btn_buy', { price: ReportText.PRODUCTS[current.product].price }))}</button>
+        <button type="button" class="btn" id="rep-buy">${esc(r('btn_buy', { price: money(current.product) }))}</button>
         <p class="note">${esc(r('pay_note'))}</p><p class="note">${esc(r('delivery_note'))} <a href="refund.html" data-keep-lang>${esc(r('refund_link'))}</a></p>
         <p class="status" id="rep-status" role="status"></p>
       </div>`;
@@ -109,7 +118,7 @@
       await loadScript('https://checkout.razorpay.com/v1/checkout.js');
     } catch (e) { status(r('pay_unavailable'), true); return; }
     const rzp = new window.Razorpay({
-      key: order.key_id, order_id: order.order_id, amount: order.amount, currency: 'INR',
+      key: order.key_id, order_id: order.order_id, amount: order.amount, currency: order.currency || 'INR',
       name: 'RasiVani', description: r('title_' + current.product), image: new URL('icons/icon-192.png', location.href).href,
       prefill: { email, name: current.meta.name || '' }, theme: { color: '#2a1a5e' },
       handler: (resp) => confirm({ order_id: resp.razorpay_order_id, payment_id: resp.razorpay_payment_id, signature: resp.razorpay_signature }),
