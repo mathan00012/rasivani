@@ -160,7 +160,7 @@
     const currentMd = c.dasha.periods.find((d) => d.start <= now && now < d.end) || c.dasha.periods[0];
 
     // Pick the best bhuktis inside a window, by significator weights. Jupiter's transit adds support.
-    function bestPeriods(weights, fromDate, toDate, max, jupHouses) {
+    function bestPeriods(weights, fromDate, toDate, max, jupHouses, min = 4) {
       const scored = allB.filter((b) => b.end > fromDate && b.start < toDate && (b.end - b.start) > 45 * DAY).map((b) => {
         let s = (weights[b.md] || 0) + 2 * (weights[b.ad] || 0);
         let jup = false;
@@ -170,7 +170,7 @@
           if (jupHouses.includes(jh)) { s += 1.5; jup = true; }
         }
         return Object.assign({}, b, { score: s, jup, start: new Date(Math.max(b.start, fromDate)), end: new Date(Math.min(b.end, toDate)) });
-      }).filter((b) => b.score >= 4 && b.end - b.start > 60 * DAY);
+      }).filter((b) => b.score >= min && b.end - b.start > 60 * DAY);
       scored.sort((a, b) => b.score - a.score);
       return scored.slice(0, max).sort((a, b) => a.start - b.start);
     }
@@ -285,6 +285,32 @@
     const jupNowH = hFrom(P.moon.rasi, tr.jupiter.rasi);
     const jupNext = findEdge(now, (d) => transitAt(d).jupiter.rasi, 1, 2);
 
+    // ---------- Jobs and exams: 6th (competition), 10th (career), 11th (gains); upachaya houses grow with effort ----------
+    const third = houseInfo(3);
+    const jw = {}; addW(jw, sixth.lord, 2); addW(jw, tenth.lord, 3); addW(jw, lordOf(11), 2); addW(jw, 'sun', 1); addW(jw, 'mercury', 1); addW(jw, 'jupiter', 1);
+    sixth.occupants.forEach((k) => addW(jw, k, 1.5)); tenth.occupants.forEach((k) => addW(jw, k, 1));
+    const jobPeriods = bestPeriods(jw, now, new Date(now.getTime() + 3 * YEAR), 99, [2, 5, 6, 9, 10, 11], -1)
+      .map((b) => Object.assign(b, { out: b.score >= 3.5 ? 'good' : b.score >= 2 ? 'mixed' : 'slow' }));
+    const upachaya = c.planets.filter((p) => [3, 6, 10, 11].includes(house(p.key))).map((p) => p.key);
+    const fighters = c.planets.filter((p) => ['saturn', 'mars', 'rahu', 'ketu', 'sun'].includes(p.key) && [3, 6, 11].includes(house(p.key))).map((p) => p.key);
+    const sixLevel = (S[sixth.lord].score + (fighters.length ? 1 : 0) + S.mercury.score / 2) / 1.5;
+
+    // ---------- Abroad: 12th (living away), 9th (long journeys), Rahu (foreign), movable signs ----------
+    const abroad = [];
+    if ([7, 9, 10, 12].includes(S.rahu.house)) abroad.push({ key: 'rahu', house: S.rahu.house });
+    const l12 = lordOf(12);
+    if ([1, 4, 7, 9, 10, 12].includes(S[l12].house)) abroad.push({ key: 'l12', planet: l12, house: S[l12].house });
+    if (S[lordOf(9)].house === 12 && lordOf(9) !== l12) abroad.push({ key: 'l9in12', planet: lordOf(9) });
+    if ([9, 12].includes(S[lagnaLord].house) && lagnaLord !== l12) abroad.push({ key: 'l1', planet: lagnaLord, house: S[lagnaLord].house });
+    if ([9, 12].includes(S.moon.house)) abroad.push({ key: 'moon', house: S.moon.house });
+    const occ12 = inHouse(12).filter((k) => k !== 'rahu');
+    if (occ12.length) abroad.push({ key: 'occ12', list: occ12 });
+    if (L % 3 === 0) abroad.push({ key: 'chara', sign: L });
+    const l4 = lordOf(4);
+    if ([6, 8, 12].includes(S[l4].house)) abroad.push({ key: 'l4', planet: l4, house: S[l4].house });
+    const aw = {}; addW(aw, l12, 3); addW(aw, lordOf(9), 2); addW(aw, 'rahu', 2); addW(aw, lordOf(3), 1); addW(aw, lordOf(7), 1); occ12.forEach((k) => addW(aw, k, 1.5));
+    const abroadPeriods = bestPeriods(aw, now, new Date(now.getTime() + 20 * YEAR), 6, [3, 7, 9, 12], 3);
+
     // ---------- Remedy planets: weakest planets that rule or sit in key houses, plus current dasha lord if weak ----------
     const remedy = PL7.filter((k) => level(k) === 'weak').sort((a, b) => S[a].score - S[b].score).slice(0, 2);
     if (!remedy.includes(currentMd.lord) && (currentMd.lord === 'rahu' || currentMd.lord === 'ketu' || level(currentMd.lord) === 'weak')) remedy.push(currentMd.lord);
@@ -307,6 +333,8 @@
       health: { first, sixth, level: healthLevel >= 3.8 ? 'strong' : healthLevel >= 2.4 ? 'medium' : 'weak' },
       transit: { sade, jupHouse: jupNowH, jupRasi: tr.jupiter.rasi, satRasi: tr.saturn.rasi, jupNext },
       dasha: { currentMd, currentB, timeline },
+      jobs: { sixth, third, periods: jobPeriods, upachaya, fighters, level: sixLevel >= 3.5 ? 'strong' : sixLevel >= 2.3 ? 'medium' : 'weak' },
+      abroad: { list: abroad, level: abroad.length >= 4 ? 'strong' : abroad.length >= 2 ? 'medium' : 'weak', periods: abroadPeriods, fourth },
       remedy, gender: opts.gender || ''
     };
   }

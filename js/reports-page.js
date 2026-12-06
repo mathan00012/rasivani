@@ -27,14 +27,24 @@
     if (!loaded[src]) loaded[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete loaded[src]; rej(new Error('load ' + src)); }; document.head.appendChild(s); });
     return loaded[src];
   }
-  async function ensureText(l) { await loadScript('js/rt/en.js'); if (l !== 'en') { try { await loadScript(`js/rt/${l}.js`); } catch (e) { /* falls back to English */ } } }
+  async function ensureText(l) {
+    await loadScript('js/rt/en.js'); await loadScript('js/rt3/en.js');
+    if (l !== 'en') { try { await loadScript(`js/rt/${l}.js`); await loadScript(`js/rt3/${l}.js`); } catch (e) { /* falls back to English */ } }
+  }
+  // Data needed only by some reports, loaded when first used
+  const PROD = (k) => ReportText.PRODUCTS[k] || {};
+  async function ensureData(p) {
+    if (PROD(p).baby) { await loadScript('js/nak-letters.js'); await loadScript('js/babynames-core.js'); await loadScript('js/babynames-data.js'); }
+    if (PROD(p).two) await loadScript('js/match-why.js');
+  }
   const r = (k, vars) => {
     const S = (window.RT && (window.RT[lang()] || window.RT.en)) || {}, E = (window.RT && window.RT.en) || {};
     let v = S[k] != null ? S[k] : E[k] != null ? E[k] : '';
     if (vars) v = v.replace(/\{(\w+)\}/g, (_, n) => (vars[n] != null ? vars[n] : ''));
     return v;
   };
-  function paintStatic() {
+  async function paintStatic() {
+    await ensureText(lang()); // the language may have changed while text was loading
     $$('[data-rt]').forEach((el) => { el.textContent = r(el.dataset.rt, el.dataset.price ? { price: el.dataset.price } : null); });
     const buy = $('#rep-buy'); if (buy) buy.textContent = r('btn_buy', { price: money(product) });
     paintPrices();
@@ -42,6 +52,7 @@
     const avail = ReportText.productsFor(lang());
     $$('.prod').forEach((el) => { el.hidden = !avail.includes(el.dataset.product); });
     if (!avail.includes(product)) pickProduct('complete');
+    partnerBox();
   }
 
   // A stable key for one person's birth data: payment unlocks only this chart
@@ -56,15 +67,41 @@
   }
   function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 
-  function compute(inp, gender, name) {
+  function analyse(inp, gender) {
     const c = Astro.computeChart(inp);
     const f = Report.analyse(c, { now: new Date(), gender });
-    return { inp, f, key: chartKey(inp), meta: { name, dateStr: inp.dateStr, place: inp.place.name, now: new Date() } };
+    ReportPlus.extras(c, inp, f, { birthdays: 3, tara: 60 });
+    return f;
   }
+  // p2 = { inp, gender, name } for the couple report: the key covers both people
+  function compute(inp, gender, name, p2) {
+    const f = analyse(inp, gender);
+    const out = { inp, f, key: chartKey(inp), meta: { name, dateStr: inp.dateStr, place: inp.place.name, now: new Date() } };
+    if (p2) {
+      ReportPlus.couple(f, analyse(p2.inp, p2.gender), gender);
+      out.key += '+' + chartKey(p2.inp);
+      out.p2 = p2;
+      out.meta.other = { name: p2.name, dateStr: p2.inp.dateStr, place: p2.inp.place.name };
+    }
+    return out;
+  }
+  const otherGender = (g) => (g === 'f' ? 'm' : 'f');
+  function readPartner() {
+    const inp = RV.readBirth('r2');
+    if (!inp) { const err = $('#rep-error'); err.textContent = r('err_partner'); err.hidden = false; return null; }
+    return { inp, gender: otherGender($('#r-gender').value), name: $('#r2-name').value.trim() };
+  }
+  function partnerBox() {
+    const box = $('#rep-partner'); if (box) box.hidden = !PROD(product).two;
+    const bn = $('#rep-baby-note'); if (bn) bn.hidden = !PROD(product).baby;
+  }
+  // A paid Full Life Pack also opens the three single reports it contains
+  const covers = (bought, want) => bought === want || (bought === 'complete' && ['birth', 'career', 'marriage'].includes(want));
 
   async function paint() {
     if (!current) return;
     await ensureText(lang());
+    await ensureData(current.product);
     const out = $('#rep-result');
     const unlocked = current.unlocked;
     const html = ReportText.render(current.f, current.meta, lang(), current.product, !unlocked);
@@ -89,11 +126,13 @@
   async function preview(e) {
     if (e) e.preventDefault();
     const inp = readForm(); if (!inp) return;
+    const p2 = PROD(product).two ? readPartner() : null;
+    if (PROD(product).two && !p2) return;
     const email = $('#r-email').value.trim();
     const gender = $('#r-gender').value;
-    current = Object.assign(compute(inp, gender, $('#r-name').value.trim()), { product, email, gender, unlocked: false });
+    current = Object.assign(compute(inp, gender, $('#r-name').value.trim(), p2), { product, email, gender, unlocked: false });
     // Already bought this one on this device? Open it straight away.
-    const prev = (store.get('rv-reports') || []).find((x) => x.key === current.key && (x.product === product || x.product === 'complete'));
+    const prev = (store.get('rv-reports') || []).find((x) => x.key === current.key && covers(x.product, product));
     if (prev) Object.assign(current, { unlocked: true, pid: prev.pid, token: prev.token, product: prev.product, email: prev.email || email });
     await paint();
     $('#rep-result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -139,7 +178,7 @@
   function unlock(v) {
     Object.assign(current, { unlocked: true, pid: v.payment_id, token: v.token, product: v.product, email: v.email || current.email });
     const list = (store.get('rv-reports') || []).filter((x) => x.pid !== v.payment_id);
-    list.unshift({ pid: v.payment_id, token: v.token, product: v.product, key: current.key, email: current.email, name: current.meta.name, date: current.inp.dateStr, place: current.meta.place, gender: current.gender, inp: current.inp });
+    list.unshift({ pid: v.payment_id, token: v.token, product: v.product, key: current.key, email: current.email, name: current.meta.name, date: current.inp.dateStr, place: current.meta.place, gender: current.gender, inp: current.inp, p2: current.p2 || null });
     store.set('rv-reports', list.slice(0, 20));
     paint(); paintSaved();
   }
@@ -147,7 +186,9 @@
     e.preventDefault();
     const pid = $('#rec-id').value.trim();
     const inp = readForm(); if (!inp || !/^pay_[A-Za-z0-9]{6,}$/.test(pid)) { $('#rec-msg').textContent = r('recover_fail'); return; }
-    current = Object.assign(compute(inp, $('#r-gender').value, $('#r-name').value.trim()), { product, email: $('#r-email').value.trim(), gender: $('#r-gender').value, unlocked: false });
+    const p2 = PROD(product).two ? readPartner() : null;
+    if (PROD(product).two && !p2) { $('#rec-msg').textContent = r('err_partner'); return; }
+    current = Object.assign(compute(inp, $('#r-gender').value, $('#r-name').value.trim(), p2), { product, email: $('#r-email').value.trim(), gender: $('#r-gender').value, unlocked: false });
     try {
       const v = await api('/api/verify', { payment_id: pid, key: current.key });
       $('#rec-msg').textContent = '';
@@ -249,18 +290,22 @@
     const box = $('#rep-saved'), list = store.get('rv-reports') || [];
     if (!box) return;
     box.hidden = !list.length;
-    box.querySelector('ul').innerHTML = list.map((x, i) => `<li><button type="button" class="link-btn" data-open="${i}">${esc(r('title_' + x.product))} · ${esc(x.name || '–')} · ${esc(x.date)}</button></li>`).join('');
+    box.querySelector('ul').innerHTML = list.map((x, i) => `<li><button type="button" class="link-btn" data-open="${i}">${esc(r('title_' + x.product))} · ${esc(x.name || '–')}${x.p2 ? ' & ' + esc(x.p2.name || '–') : ''} · ${esc(x.date)}</button></li>`).join('');
   }
   function openSaved(i) {
     const x = (store.get('rv-reports') || [])[i]; if (!x) return;
-    current = Object.assign(compute(Object.assign({}, x.inp, { place: { name: x.place } }), x.gender, x.name), { product: x.product, unlocked: true, pid: x.pid, token: x.token, email: x.email, gender: x.gender });
+    current = Object.assign(compute(Object.assign({}, x.inp, { place: { name: x.place } }), x.gender, x.name, x.p2 || null), { product: x.product, unlocked: true, pid: x.pid, token: x.token, email: x.email, gender: x.gender });
     paint().then(() => $('#rep-result').scrollIntoView({ block: 'start' }));
   }
 
   function pickProduct(p) {
     product = p;
     $$('.prod').forEach((el) => el.setAttribute('aria-checked', String(el.dataset.product === p)));
-    if (current && !current.unlocked) { current.product = p; paint(); }
+    partnerBox();
+    // Switching between one-person and two-person reports needs the form again
+    if (current && !current.unlocked) {
+      if (!!PROD(p).two !== !!current.p2) { current = null; $('#rep-result').hidden = true; } else { current.product = p; paint(); }
+    }
   }
 
   window.initReports = function (api) {
@@ -269,6 +314,7 @@
     if (document.documentElement.classList.contains('in-app')) { $('#rep-app').hidden = false; $('#rep-main').hidden = true; return; }
     $('#rep-place').innerHTML = RV.placeField('r');
     RV.wirePlace('r');
+    if ($('#rep-place2')) { $('#rep-place2').innerHTML = RV.placeField('r2'); RV.wirePlace('r2'); }
     const qp = new URLSearchParams(location.search).get('report');
     $$('.prod').forEach((el) => el.addEventListener('click', () => pickProduct(el.dataset.product)));
     pickProduct(ReportText.PRODUCTS[qp] ? qp : 'complete');
