@@ -22,7 +22,7 @@
   const UI = {
     en: {
       nav_palan: 'Rasi palan', nav_blog: 'Guides & videos', birth_details: 'Birth details', bhukti: 'Bhukti (sub-period)', star_lord: 'Star lord',
-      nav_reports: 'Reports', reports_sub: 'Career, marriage and Mangal dosha reports from ₹49, with a free preview.',
+      nav_reports: 'Reports', reports_sub: 'Couple match, baby names, job and exam timing, career and marriage reports from ₹49, with a free preview.',
       local_time: 'local time', tz_hint: 'For S and W use a minus sign or the letter (12.5 S, 74 W). Pick the offset that was in force on the birth date: add 1 hour if summer time (DST) applied.',
       place_hint: 'Type area name or pincode', no_place: 'No match. Try the nearest town or a pincode, or enter coordinates.', use_coords: 'Enter latitude and longitude instead',
       download_img: 'Download image',

@@ -129,7 +129,7 @@ ${body}
   <nav class="foot-langs" aria-label="Languages">${langLinks}</nav>
   <div class="foot-links">${BLOG_LABEL[lang] ? `<a href="blog/${lang}/">${escText(BLOG_LABEL[lang])}</a>` : ''}${(EXTRA[lang] || []).map(([href, label]) => `<a href="${href}">${escText(label)}</a>`).join('')}${EXTRAS.footLinks(lang)}${FUN.footLinks(lang)}${BABY.footLinks(lang)}<a href="about" data-keep-lang data-i18n="about"></a><a href="privacy" data-keep-lang data-i18n="privacy"></a><a href="contact" data-keep-lang data-i18n="contact"></a><a href="terms" data-keep-lang data-paid>Terms</a><a href="refund" data-keep-lang data-paid>Refunds</a><span>© ${SITE.updated.slice(0, 4)} ${SITE.name}</span></div>
 </div></footer>
-${scripts ? ['js/i18n.js', 'js/astro.js', 'js/places.js', ...(page === 'reports' ? ['js/report.js', 'js/report-text.js', 'js/rt/en.js', 'js/reports-page.js'] : []), 'js/app.js'].map((f) => `<script src="${asset(f)}"></script>`).join('') : ''}
+${scripts ? ['js/i18n.js', 'js/astro.js', 'js/places.js', ...(page === 'reports' ? ['js/report.js', 'js/report-text.js', 'js/report-plus.js', 'js/rt/en.js', 'js/rt3/en.js', 'js/reports-page.js'] : []), 'js/app.js'].map((f) => `<script src="${asset(f)}"></script>`).join('') : ''}
 </body>
 </html>
 `.replace(/(<[a-z0-9]+\b[^>]*\bdata-i18n="(\w+)"[^>]*>)(<\/)/g, (_, open, key, close) => `${open}${escText(I18N.UI[lang]?.[key] ?? I18N.UI.en[key] ?? '')}${close}`);
@@ -223,17 +223,19 @@ write(`${pre}panchangam.html`, layout({
 const prose = (file, title, html) => write(file, layout({ page: 'info', file, title: `${title} | ${SITE.name}`, description: `${title} - ${SITE.name}`, body: `<article class="prose">${html}</article>` }));
 
 // ---- Paid in-depth reports ----
-const PRODUCT_CARDS = [['complete', 99], ['birth', 49], ['career', 49], ['marriage', 49]].map(([k, price]) => `
+// Keep prices in step with lib/rv-pay.js (PRICES) and js/report-text.js (PRODUCTS)
+const NEW_PRODUCTS = ['couple', 'star', 'naming', 'jobs', 'abroad'];
+const PRODUCT_CARDS = [['complete', 99], ['couple', 99], ['star', 49], ['birth', 49], ['career', 49], ['jobs', 49], ['marriage', 49], ['naming', 49], ['abroad', 49]].map(([k, price]) => `
     <button type="button" class="prod${k === 'complete' ? ' prod-best' : ''}" role="radio" aria-checked="false" data-product="${k}">
-      ${k === 'complete' ? '<span class="prod-badge" data-rt="best_value"></span>' : ''}
+      ${k === 'complete' ? '<span class="prod-badge" data-rt="best_value"></span>' : NEW_PRODUCTS.includes(k) ? `<span class="prod-badge prod-new" data-rt="${k === 'couple' ? 'badge_two' : 'badge_new'}"></span>` : ''}
       <span class="prod-title" data-rt="title_${k}"></span>
       <span class="prod-desc" data-rt="desc_${k}"></span>
       <span class="prod-foot"><span class="prod-price">₹${price}</span><span class="prod-pages" data-rt="pages_${k}"></span></span>
     </button>`).join('');
 write('reports.html', layout({
   page: 'reports', file: 'reports.html',
-  title: 'In-depth Horoscope Report: Career, Marriage &amp; Mangal Dosha from ₹49 | RasiVani',
-  description: 'Detailed horoscope reports in Tamil, Telugu, Kannada, Malayalam, Hindi and more: career and money, marriage timing, Mangal dosha, yogas, Sade Sati and dasha periods. Free preview, PDF by email.',
+  title: 'Horoscope Reports from ₹49: Couple Match, Baby Names, Career, Marriage, Birth Star | RasiVani',
+  description: 'Horoscope reports in Tamil, Telugu, Kannada, Malayalam, Hindi and English: couple porutham with reasons, baby names by star, job and exam timing, abroad and NRI, birth star secrets, career, marriage and Mangal dosha. Free preview, PDF by email.',
   head: `<link rel="stylesheet" href="${asset('css/reports.css')}">`,
   body: `<div id="rep-app" class="prose" hidden><p data-rt="app_note"></p></div>
 <div id="rep-main">
@@ -254,6 +256,16 @@ write('reports.html', layout({
     <div class="field"><label for="r-time" data-i18n="tob"></label><input id="r-time" type="time" required></div>
   </div>
   <div id="rep-place"></div>
+  <p class="note" id="rep-baby-note" data-rt="baby_note" hidden></p>
+  <fieldset id="rep-partner" class="rep-partner" hidden><legend data-rt="partner_head"></legend>
+    <p class="note" data-rt="couple_note"></p>
+    <div class="field"><label for="r2-name" data-rt="partner_name"></label><input id="r2-name" autocomplete="off"></div>
+    <div class="row2">
+      <div class="field"><label for="r2-date" data-i18n="dob">Date of birth</label><input id="r2-date" type="date"></div>
+      <div class="field"><label for="r2-time" data-i18n="tob">Time of birth</label><input id="r2-time" type="time"></div>
+    </div>
+    <div id="rep-place2"></div>
+  </fieldset>
   <div class="field"><label for="r-email" data-rt="email"></label><input id="r-email" type="email" autocomplete="email" inputmode="email"></div>
   <button class="btn" type="submit" data-rt="btn_preview"></button>
 </form>
@@ -311,7 +323,7 @@ prose('terms.html', 'Terms of use', `<h1>Terms of use</h1>
 <p>Last updated: ${SITE.updated}</p>
 <p>${SITE.name} (${SITE.url}) is run by ${SITE.seller}. By using the site you agree to these terms.</p>
 <h2>What we offer</h2>
-<p>Free tools (birth chart, porutham, panchangam, rasi palan) and paid detailed reports: Birth Report (₹49), Career &amp; Money Report (₹49), Marriage &amp; Mangal Dosha Report (₹49) and the Full Life Pack (₹99, all three reports plus more sections). Each is a one-time payment, not a subscription. Prices are in Indian rupees and include all taxes. Buyers outside India pay 4.99 (single report) or 9.99 (Full Life Pack) in their local currency, shown before payment; card payments are processed by Razorpay. Each paid report is a computer-generated document made from the birth details you enter, using traditional rules of Vedic astrology.</p>
+<p>Free tools (birth chart, porutham, panchangam, rasi palan) and paid detailed reports: Birth Report, Career &amp; Money Report, Marriage &amp; Mangal Dosha Report, Birth Star Secrets, Baby Naming Guide, Job &amp; Exam Timing and Abroad &amp; NRI Report (₹49 each), and the Full Life Pack (₹99, the Birth, Career and Marriage reports plus more sections) and Couple Match Report (₹99, two people). Each is a one-time payment, not a subscription. Prices are in Indian rupees and include all taxes. Buyers outside India pay 4.99 (₹49 reports) or 9.99 (₹99 reports) in their local currency, shown before payment; card payments are processed by Razorpay. Each paid report is a computer-generated document made from the birth details you enter, using traditional rules of Vedic astrology.</p>
 <h2>Nature of astrology</h2>
 <p>Astrology is a traditional belief system, not a science. Reports are for cultural and personal interest. They do not predict events with certainty and are not medical, legal, financial, career or relationship advice. Do not make important decisions on the basis of a report alone. You must be 18 or older to buy a report.</p>
 <h2>Your responsibilities</h2>
