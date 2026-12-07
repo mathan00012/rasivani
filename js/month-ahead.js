@@ -52,7 +52,7 @@
     const good = tara.good.length
       ? `<ul>${tara.good.map((g) => `<li>${esc(dshort(g.d))}${g.t === 5 ? ' ★' : ''}</li>`).join('')}</ul><p style="color:#6b5f7a;font-size:13px">${esc(t('me_good_note'))}</p>`
       : `<p>${esc(t('me_none'))}</p>`;
-    const avoid = tara.avoid.length ? `<p>${esc(t('me_avoid', { list: tara.avoid.map(dshort).join(', ') }))}</p>` : '';
+    const avoid = tara.avoid.length ? `<p>${esc(t('me_avoid', { list: tara.avoid.map(dshort).join(', ').replace(/\.$/, '') }))}</p>` : '';
     // 4. Star birthday, if it falls in these 30 days
     const bd = ReportPlus.starBirthdays(f.star, P.sun.rasi, inp.tz, inp.lat, inp.lon, 0, from, 30)[0];
     const bday = bd ? `<p style="background:#fff8ec;border-left:4px solid #f2a516;padding:8px 12px">${esc(t('me_bday', { date: dshort(bd.d) }))}</p>` : '';
