@@ -198,6 +198,17 @@
     const name = placeName || `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
     return { y, m: mo, d, hh, mm, tz: +tz, lat, lon, place: { name, lat, lon, tz: +tz }, dateStr: `${y}-${p2(mo)}-${p2(d)} ${p2(hh)}:${p2(mm)}` };
   }
+  // Open a paid report from what the server returned (verify by payment ID, or the email sign-in list)
+  function openPaid(v) {
+    const [k1, k2] = String(v.key || '').split('+');
+    const inp = inpFromKey(k1, v.tz, v.place);
+    if (!inp) throw new Error('bad key');
+    const gender = v.gender || $('#r-gender').value;
+    const p2 = k2 ? { inp: inpFromKey(k2, v.tz, v.place2), gender: otherGender(gender), name: v.name2 || '' } : null;
+    current = Object.assign(compute(inp, gender, v.name || '', p2), { product: v.product, email: v.email, gender, unlocked: false });
+    unlock(v);
+    $('#rep-result').scrollIntoView({ block: 'start' });
+  }
   async function recover(e) {
     e.preventDefault();
     const pid = $('#rec-id').value.trim();
@@ -206,16 +217,37 @@
     try {
       // Birth details are not needed: the payment carries the chart it was bought for
       const v = await api('/api/verify', { payment_id: pid });
-      const [k1, k2] = String(v.key || '').split('+');
-      const inp = inpFromKey(k1, v.tz, v.place);
-      if (!inp) throw new Error('bad key');
-      const gender = v.gender || $('#r-gender').value;
-      const p2 = k2 ? { inp: inpFromKey(k2, v.tz, v.place2), gender: otherGender(gender), name: v.name2 || '' } : null;
-      current = Object.assign(compute(inp, gender, v.name || $('#r-name').value.trim(), p2), { product: v.product, email: v.email, gender, unlocked: false });
       $('#rec-msg').textContent = '';
-      unlock(v);
-      $('#rep-result').scrollIntoView({ block: 'start' });
+      openPaid(v);
     } catch (err) { $('#rec-msg').textContent = r('recover_fail'); }
+  }
+  // Email sign-in: a 6-digit code to the email used to pay, then a list of that buyer's reports
+  let otpReports = [];
+  const otpEmail = () => $('#otp-email').value.trim().toLowerCase();
+  async function otpSend(e) {
+    e.preventDefault();
+    const msg = $('#otp-msg');
+    if (!validEmail(otpEmail())) { msg.textContent = r('err_email'); return; }
+    msg.textContent = '…';
+    try {
+      await api('/api/otp/send', { email: otpEmail(), lang: lang() });
+      msg.textContent = r('otp_sent');
+      $('#otp-step2').hidden = false; $('#otp-code').focus();
+    } catch (err) { msg.textContent = err.code === 'wait' ? r('otp_wait') : r('pay_unavailable'); }
+  }
+  async function otpCheck() {
+    const msg = $('#otp-msg'), code = $('#otp-code').value.replace(/\D/g, '');
+    if (code.length !== 6) { msg.textContent = r('otp_bad'); return; }
+    msg.textContent = '…';
+    try {
+      const v = await api('/api/otp/check', { email: otpEmail(), code });
+      otpReports = v.reports || [];
+      msg.textContent = otpReports.length ? r('otp_list') : r('otp_none');
+      const ul = $('#otp-list');
+      ul.innerHTML = otpReports.map((x, i) => `<li><button type="button" class="link-btn" data-otp="${i}">${esc(r('title_' + x.product))} · ${esc(x.name || '–')} · ${esc(String(x.date || '').slice(0, 10))}</button></li>`).join('');
+      ul.hidden = !otpReports.length;
+      $('#otp-step2').hidden = true;
+    } catch (err) { msg.textContent = err.code === 'wait' ? r('otp_wait') : r('otp_bad'); }
   }
 
   // ---------- PDF: render the report on white A4 pages, then write a small image PDF ----------
@@ -342,6 +374,12 @@
     ensureText(lang()).then(paintStatic);
     $('#rep-form').addEventListener('submit', preview);
     $('#rec-form').addEventListener('submit', recover);
+    if ($('#otp-form')) {
+      $('#otp-form').addEventListener('submit', otpSend);
+      $('#otp-check').addEventListener('click', otpCheck);
+      $('#otp-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); otpCheck(); } });
+      $('#otp-list').addEventListener('click', (e) => { const b = e.target.closest('[data-otp]'); if (b) try { openPaid(otpReports[+b.dataset.otp]); } catch (err) { /* bad row */ } });
+    }
     $('#rep-saved').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openSaved(+b.dataset.open); });
     const lastEmail = store.get('rv-email'); if (lastEmail) $('#r-email').value = lastEmail;
     const lastPhone = store.get('rv-phone'); if (lastPhone && $('#r-phone')) $('#r-phone').value = lastPhone;

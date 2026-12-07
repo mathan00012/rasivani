@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css?v=920527d155">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://rasivani.com/#website","name":"RasiVani","alternateName":"RasiVani Jathagam & Rasi Palan","url":"https://rasivani.com/","inLanguage":["en","hi","ta","te","kn","ml","mr","bn","gu","or"],"publisher":{"@id":"https://rasivani.com/#org"}},{"@type":"Organization","@id":"https://rasivani.com/#org","name":"RasiVani","url":"https://rasivani.com/","email":"hello@rasivani.com","logo":"https://rasivani.com/icons/icon-512.png","sameAs":["https://www.youtube.com/@rasivani.official","https://www.facebook.com/rasivani.official","https://x.com/rasivani_off","https://sharechat.com/profile/rasivani","https://www.youtube.com/@RasiVani-hindi"]}]}</script><link rel="stylesheet" href="css/reports.css?v=01037ddd41">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://rasivani.com/#website","name":"RasiVani","alternateName":"RasiVani Jathagam & Rasi Palan","url":"https://rasivani.com/","inLanguage":["en","hi","ta","te","kn","ml","mr","bn","gu","or"],"publisher":{"@id":"https://rasivani.com/#org"}},{"@type":"Organization","@id":"https://rasivani.com/#org","name":"RasiVani","url":"https://rasivani.com/","email":"hello@rasivani.com","logo":"https://rasivani.com/icons/icon-512.png","sameAs":["https://www.youtube.com/@rasivani.official","https://www.facebook.com/rasivani.official","https://x.com/rasivani_off","https://sharechat.com/profile/rasivani","https://www.youtube.com/@RasiVani-hindi"]}]}</script><link rel="stylesheet" href="css/reports.css?v=99b180700e">
 </head>
 <body data-page="reports" data-lang="en" data-support="hello@rasivani.com">
 <a class="skip" href="#main">Skip to content</a>
@@ -126,6 +126,13 @@
     <div class="row2"><div class="field"><label for="rec-id" data-rt="payment_id"></label><input id="rec-id" autocomplete="off" spellcheck="false" placeholder="pay_XXXXXXXXXXXX"></div>
     <div class="field" style="align-self:end"><button class="btn-secondary" type="submit" data-rt="btn_recover"></button></div></div>
     <p class="status" id="rec-msg" role="status"></p></form>
+  <form id="otp-form" class="otp-form" novalidate><p class="note"><strong data-rt="otp_or"></strong></p>
+    <div class="row2"><div class="field"><label for="otp-email" data-rt="otp_email"></label><input id="otp-email" type="email" autocomplete="email" inputmode="email"></div>
+    <div class="field" style="align-self:end"><button class="btn-secondary" type="submit" data-rt="otp_send"></button></div></div>
+    <div class="row2" id="otp-step2" hidden><div class="field"><label for="otp-code" data-rt="otp_code"></label><input id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></div>
+    <div class="field" style="align-self:end"><button class="btn-secondary" type="button" id="otp-check" data-rt="otp_check"></button></div></div>
+    <p class="status" id="otp-msg" role="status"></p>
+    <ul id="otp-list" class="otp-list" hidden></ul></form>
 </details>
 </div>
 </main>
@@ -135,6 +142,6 @@
   <nav class="foot-langs" aria-label="Languages"><a href="./" hreflang="en" lang="en">English</a><a href="hi/" hreflang="hi" lang="hi">हिन्दी</a><a href="ta/" hreflang="ta" lang="ta">தமிழ்</a><a href="te/" hreflang="te" lang="te">తెలుగు</a><a href="kn/" hreflang="kn" lang="kn">ಕನ್ನಡ</a><a href="ml/" hreflang="ml" lang="ml">മലയാളം</a><a href="mr/" hreflang="mr" lang="mr">मराठी</a><a href="bn/" hreflang="bn" lang="bn">বাংলা</a><a href="gu/" hreflang="gu" lang="gu">ગુજરાતી</a><a href="or/" hreflang="or" lang="or">ଓଡ଼ିଆ</a></nav>
   <div class="foot-links"><a href="blog/en/">Astrology guides</a><a href="calendar/">Indian calendars</a><a href="learn/en/">Learn</a><a href="friendship-score/">Fun tools</a><a href="baby-names/">Baby names by star</a><a href="about" data-keep-lang data-i18n="about">About</a><a href="privacy" data-keep-lang data-i18n="privacy">Privacy</a><a href="contact" data-keep-lang data-i18n="contact">Contact</a><a href="terms" data-keep-lang data-paid>Terms</a><a href="refund" data-keep-lang data-paid>Refunds</a><span>© 2026 RasiVani</span></div>
 </div></footer>
-<script src="js/i18n.js?v=dae175a093"></script><script src="js/astro.js?v=0a627ef139"></script><script src="js/places.js?v=daabaa3a8d"></script><script src="js/report.js?v=9a38152727"></script><script src="js/report-text.js?v=896bbe3a0d"></script><script src="js/report-plus.js?v=1bd8e0f059"></script><script src="js/rt/en.js?v=a4d7855479"></script><script src="js/rt3/en.js?v=72da409714"></script><script src="js/rt4.js?v=4e999ee7ad"></script><script src="js/reports-page.js?v=2799141683"></script><script src="js/app.js?v=fc843fc048"></script>
+<script src="js/i18n.js?v=dae175a093"></script><script src="js/astro.js?v=0a627ef139"></script><script src="js/places.js?v=daabaa3a8d"></script><script src="js/report.js?v=9a38152727"></script><script src="js/report-text.js?v=896bbe3a0d"></script><script src="js/report-plus.js?v=1bd8e0f059"></script><script src="js/rt/en.js?v=a4d7855479"></script><script src="js/rt3/en.js?v=72da409714"></script><script src="js/rt4.js?v=b277780df4"></script><script src="js/reports-page.js?v=5cdc4fdc01"></script><script src="js/app.js?v=fc843fc048"></script>
 </body>
 </html>
