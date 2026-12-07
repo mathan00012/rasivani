@@ -1,4 +1,4 @@
-// POST /api/order  { product, key, lang, email, name, phone?, news?, tz?, gender? }  ->  { order_id, amount, key_id }
+// POST /api/order  { product, key, lang, email, name, phone?, news?, tz?, gender?, place?, name2?, place2? }  ->  { order_id, amount, key_id }
 import { PRICES, json, rzp, validKey, validEmail, cleanKey, currencyFor, priceFor } from '../../lib/rv-pay.js';
 
 export async function onRequestPost({ request, env }) {
@@ -14,6 +14,11 @@ export async function onRequestPost({ request, env }) {
     if (b.news) notes.news = '1';
     if (b.tz !== undefined && b.tz !== '' && !isNaN(+b.tz) && Math.abs(+b.tz) <= 14) notes.tz = String(+b.tz);
     if (b.gender === 'm' || b.gender === 'f') notes.g = b.gender;
+    // Lets "Already paid?" reopen the report from the payment ID alone
+    const txt = (v) => String(v || '').replace(/[\r\n<>]/g, ' ').slice(0, 60);
+    if (b.place) notes.place = txt(b.place);
+    if (b.name2) notes.name2 = txt(b.name2);
+    if (b.place2) notes.place2 = txt(b.place2);
     const make = (currency) => rzp(env, 'POST', '/orders', { amount: priceFor(product, currency), currency, receipt: `rv-${Date.now().toString(36)}`, notes });
     // Local currency first; if Razorpay refuses it, USD; then rupees.
     const tries = [...new Set([currencyFor(request.cf && request.cf.country), 'USD', 'INR'])];

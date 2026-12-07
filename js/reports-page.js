@@ -158,7 +158,8 @@
     let order;
     try {
       order = await api('/api/order', { product: current.product, key: current.key, lang: lang(), email, name: current.meta.name,
-        phone, news: !!($('#r-consent') && $('#r-consent').checked), tz: current.inp.tz, gender: current.gender || '' });
+        phone, news: !!($('#r-consent') && $('#r-consent').checked), tz: current.inp.tz, gender: current.gender || '',
+        place: current.meta.place || '', name2: (current.p2 && current.p2.name) || '', place2: (current.meta.other && current.meta.other.place) || '' });
       await loadScript('https://checkout.razorpay.com/v1/checkout.js');
     } catch (e) { status(r('pay_unavailable'), true); return; }
     const rzp = new window.Razorpay({
@@ -187,15 +188,30 @@
     store.set('rv-reports', list.slice(0, 20));
     paint(); paintSaved();
   }
+  // Rebuild one person's birth input from a paid chart key "y-m-d-hh-mm-lat-lon"
+  function inpFromKey(k, tz, placeName) {
+    const m = /^(-?\d{4})-(\d{1,2})-(\d{1,2})-(\d{1,2})-(\d{1,2})-(-?[\d.]+)-(-?[\d.]+)$/.exec(k || '');
+    if (!m) return null;
+    const [y, mo, d, hh, mm, lat, lon] = m.slice(1).map(Number);
+    if (tz === '' || tz == null || isNaN(+tz)) tz = (lat > 6 && lat < 37.5 && lon > 68 && lon < 97.5) ? 5.5 : Math.round(lon / 15 * 2) / 2;
+    const p2 = (n) => String(n).padStart(2, '0');
+    const name = placeName || `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
+    return { y, m: mo, d, hh, mm, tz: +tz, lat, lon, place: { name, lat, lon, tz: +tz }, dateStr: `${y}-${p2(mo)}-${p2(d)} ${p2(hh)}:${p2(mm)}` };
+  }
   async function recover(e) {
     e.preventDefault();
     const pid = $('#rec-id').value.trim();
-    const inp = readForm(); if (!inp || !/^pay_[A-Za-z0-9]{6,}$/.test(pid)) { $('#rec-msg').textContent = r('recover_fail'); return; }
-    const p2 = PROD(product).two ? readPartner() : null;
-    if (PROD(product).two && !p2) { $('#rec-msg').textContent = r('err_partner'); return; }
-    current = Object.assign(compute(inp, $('#r-gender').value, $('#r-name').value.trim(), p2), { product, email: $('#r-email').value.trim(), gender: $('#r-gender').value, unlocked: false });
+    if (!/^pay_[A-Za-z0-9]{6,}$/.test(pid)) { $('#rec-msg').textContent = r('recover_fail'); return; }
+    $('#rec-msg').textContent = '…';
     try {
-      const v = await api('/api/verify', { payment_id: pid, key: current.key });
+      // Birth details are not needed: the payment carries the chart it was bought for
+      const v = await api('/api/verify', { payment_id: pid });
+      const [k1, k2] = String(v.key || '').split('+');
+      const inp = inpFromKey(k1, v.tz, v.place);
+      if (!inp) throw new Error('bad key');
+      const gender = v.gender || $('#r-gender').value;
+      const p2 = k2 ? { inp: inpFromKey(k2, v.tz, v.place2), gender: otherGender(gender), name: v.name2 || '' } : null;
+      current = Object.assign(compute(inp, gender, v.name || $('#r-name').value.trim(), p2), { product: v.product, email: v.email, gender, unlocked: false });
       $('#rec-msg').textContent = '';
       unlock(v);
       $('#rep-result').scrollIntoView({ block: 'start' });

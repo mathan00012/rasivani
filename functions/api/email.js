@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env }) {
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23163f">
     <p>Namaste${name ? ' ' + name : ''},</p>
     <p>Thank you for your order. Your <strong>${title}</strong> is attached as a PDF.</p>
-    <p>You can also reopen it any time at <a href="${site}/reports.html">${site}/reports.html</a> → "Already paid?" with payment ID <strong>${pid}</strong> and the same birth details.</p>
+    <p>You can also reopen it any time at <a href="${site}/reports.html">${site}/reports.html</a> → "Already paid?" with payment ID <strong>${pid}</strong>.</p>
     <p style="color:#6b5f7a;font-size:13px">Astrology is a traditional belief system, not science. Please use this report as cultural guidance only.<br>
     Questions or a delivery problem? Reply to this email${env.SUPPORT_EMAIL ? ` or write to ${env.SUPPORT_EMAIL}` : ''}.</p>
     <p>— RasiVani</p></div>`;
