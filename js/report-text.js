@@ -32,6 +32,7 @@
 
   function make(lang) {
     const S = (root.RT && root.RT[lang]) || root.RT.en, E = root.RT.en;
+    if (root.RT4) root.RT4.apply();
     const TT = root.I18N.TERMS[lang] || root.I18N.TERMS.en;
     const UI = root.I18N.UI[lang] || root.I18N.UI.en;
     // {name} plain value; house values are {h: n} or {hs: [n, ...]} and may carry a grammatical case: {house@in}, {house@of}
@@ -243,7 +244,46 @@
     const S = x.S; if (!S.v2) return '';
     const n = NOTE_KEY[k] || k, rows = [['src', S['src_' + n]], ['now', S['now_' + n]], ['sci', S['sci_' + n]]].filter((r) => r[1]);
     if (!rows.length) return '';
-    return `<aside class="rep-notes">${rows.map(([t, v]) => `<p class="rn rn-${t}"><strong>${esc(S['lbl_' + t])}</strong> ${esc(v)}</p>`).join('')}</aside>`;
+    const quote = rows.filter((r) => r[0] === 'src').map(([, v]) => `<blockquote class="rn-quote"><p class="rn-label">${esc(S.lbl_texts || S.lbl_src)}</p><p>${esc(v)}</p></blockquote>`).join('');
+    return `<aside class="rep-notes">${quote}${rows.filter((r) => r[0] !== 'src').map(([t, v]) => `<p class="rn rn-${t}"><strong>${esc(S['lbl_' + t])}</strong> ${esc(v)}</p>`).join('')}</aside>`;
+  }
+
+  // Cover: the key takeaways (paid copy only) for the single-person classic reports
+  const TAKE = { complete: ['chart', 'period', 'career', 'marriage', 'saturn'], career: ['chart', 'period', 'career', 'money', 'saturn'],
+    marriage: ['chart', 'period', 'marriage', 'mangal', 'saturn'], birth: ['chart', 'period', 'element', 'jupiter', 'saturn'] };
+  function takeaways(f, meta, product, x) {
+    const { s, pl, TT, date, lv, hn } = x, now = meta.now || new Date();
+    const next = (rows) => (rows || []).find((r) => r.end > now);
+    const win = (rows, key) => { const r = next(rows); return r ? s('tk_' + key, { from: date(r.start), to: date(r.end), md: pl(r.md), ad: pl(r.ad) }) : s('tk_' + key + '_none'); };
+    const T = f.transit, cb = f.dasha.currentB;
+    const make = {
+      chart: () => s('tk_chart', { lagna: TT.rasi[f.lagna], moon: TT.rasi[f.moonRasi], star: TT.nak[f.star] }),
+      period: () => s('tk_period', { md: pl(cb.md), ad: pl(cb.ad), end: date(cb.end) }),
+      career: () => win(f.career.periods, 'career'),
+      marriage: () => win(f.marriage.periods, 'marriage'),
+      money: () => s('tk_money', { level: lv(f.money.level) }),
+      mangal: () => s('tk_mangal', { v: s('mg_short_' + f.mangal.level) }),
+      element: () => s('tk_element', { el: s('el_' + f.element) }),
+      jupiter: () => s('tk_jup', { sign: TT.rasi[T.jupRasi], house: hn(T.jupHouse) }),
+      saturn: () => (T.sade.phase && T.sade.end ? s('tk_sade', { end: date(T.sade.end) }) : s('tk_sade_no', { house: hn(T.sade.satHouse) }))
+    };
+    return (TAKE[product] || []).map((k) => make[k]());
+  }
+  function cover(f, meta, product, secs, locked, x) {
+    const { s } = x;
+    const items = locked ? [] : takeaways(f, meta, product, x);
+    const take = items.length ? `<div class="rep-take"><h3>${esc(s('tk_title', { n: items.length }))}</h3><ol>${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>` : '';
+    const toc = `<nav class="rep-toc" aria-label="${esc(s('toc_title'))}"><h4>${esc(s('toc_title'))}</h4><ol>${secs.map((k) => `<li>${esc(s(SEC_TITLE[k] || 'sec_' + k))}</li>`).join('')}</ol></nav>`;
+    return `<section class="rep-cover">${take}${toc}</section>`;
+  }
+  // Plain runs of paragraphs become a short lead line, then "What your chart shows" as bullet points
+  function bulletize(html, x) {
+    const m = /^((?:<p>(?:(?!<\/p>)[\s\S])*<\/p>)+)([\s\S]*)$/.exec(html);
+    if (!m) return html;
+    const paras = m[1].match(/<p>[\s\S]*?<\/p>/g).map((p) => p.slice(3, -4));
+    if (paras.length < 3) return html;
+    const [lead, ...rest] = paras;
+    return `<p class="rep-lead">${lead}</p><h4 class="rep-sub">${esc(x.s('sub_shows'))}</h4><ul class="rep-pts">${rest.map((t) => `<li>${t.replace(/^•\s*/, '')}</li>`).join('')}</ul>${m[2]}`;
   }
 
   // product: career | marriage | birth | complete. locked: show only titles + teasers (free preview)
@@ -259,10 +299,11 @@
     const body = secs.map((k, i) => {
       const open = !locked || i === 0 || k === 'summary' || k === 'basics';
       const title = `<h3><span class="rep-n">${i + 1}</span>${esc(s(SEC_TITLE[k] || 'sec_' + k))}</h3>`;
-      if (open) return `<section class="rep-sec" data-sec="${k}">${title}${section(k, f, meta, x)}${k === 'summary' || k === 'method' || /card$/.test(k) ? '' : notes(k, x)}</section>`;
+      const plain = k === 'summary' || k === 'method' || k === 'basics' || /card$/.test(k);
+      if (open) return `<section class="rep-sec" data-sec="${k}">${title}${plain ? section(k, f, meta, x) : bulletize(section(k, f, meta, x), x)}${plain && k !== 'basics' ? '' : notes(k, x)}</section>`;
       return `<section class="rep-sec is-locked" data-sec="${k}">${title}<p class="lock-line">${esc(teaserLine(k, f, x))}</p></section>`;
     }).join('');
-    return `<article class="report" lang="${lang}">${head}${body}</article>`;
+    return `<article class="report" lang="${lang}">${head}${cover(f, meta, product, secs, locked, x)}${body}</article>`;
   }
 
   function teaserLine(k, f, x) {
@@ -278,5 +319,5 @@
     return plus || s('locked');
   }
 
-  root.ReportText = { PRODUCTS, SEC_TITLE, render, make, productsFor, sectionsFor, hasV2, hasV3, houseBlock, periodTable, esc };
+  root.ReportText = { PRODUCTS, SEC_TITLE, render, make, section, productsFor, sectionsFor, hasV2, hasV3, houseBlock, periodTable, esc };
 })(typeof window !== 'undefined' ? window : globalThis);

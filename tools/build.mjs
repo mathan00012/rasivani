@@ -13,7 +13,7 @@ export const SITE = {
   seller: 'RasiVani (a unit of Krishna WB &amp; Digi House)',                    // business name shown on Contact/Terms/Refund pages (Razorpay and Indian e-commerce rules need it)
   address: 'Ambur, Tamil Nadu 635808, India',          // a real inbox you read (AdSense and Play Store require contact info)
   adsenseClient: '',                    // e.g. 'ca-pub-1234567890123456' once AdSense approves you
-  updated: '2026-11-13',
+  updated: '2026-12-07',
   // YouTube channel per language: paste each new channel's address here; a language left empty uses the main channel.
   youtubeByLang: { ta: 'https://www.youtube.com/@rasivani.official', te: '', en: '', hi: 'https://www.youtube.com/@RasiVani-hindi' },
   social: { youtube: 'https://www.youtube.com/@rasivani.official', facebook: 'https://www.facebook.com/rasivani.official', x: 'https://x.com/rasivani_off', sharechat: 'https://sharechat.com/profile/rasivani' }
@@ -129,7 +129,7 @@ ${body}
   <nav class="foot-langs" aria-label="Languages">${langLinks}</nav>
   <div class="foot-links">${BLOG_LABEL[lang] ? `<a href="blog/${lang}/">${escText(BLOG_LABEL[lang])}</a>` : ''}${(EXTRA[lang] || []).map(([href, label]) => `<a href="${href}">${escText(label)}</a>`).join('')}${EXTRAS.footLinks(lang)}${FUN.footLinks(lang)}${BABY.footLinks(lang)}<a href="about" data-keep-lang data-i18n="about"></a><a href="privacy" data-keep-lang data-i18n="privacy"></a><a href="contact" data-keep-lang data-i18n="contact"></a><a href="terms" data-keep-lang data-paid>Terms</a><a href="refund" data-keep-lang data-paid>Refunds</a><span>© ${SITE.updated.slice(0, 4)} ${SITE.name}</span></div>
 </div></footer>
-${scripts ? ['js/i18n.js', 'js/astro.js', 'js/places.js', ...(page === 'reports' ? ['js/report.js', 'js/report-text.js', 'js/report-plus.js', 'js/rt/en.js', 'js/rt3/en.js', 'js/reports-page.js'] : []), 'js/app.js'].map((f) => `<script src="${asset(f)}"></script>`).join('') : ''}
+${scripts ? ['js/i18n.js', 'js/astro.js', 'js/places.js', ...(page === 'reports' ? ['js/report.js', 'js/report-text.js', 'js/report-plus.js', 'js/rt/en.js', 'js/rt3/en.js', 'js/rt4.js', 'js/reports-page.js'] : []), 'js/app.js'].map((f) => `<script src="${asset(f)}"></script>`).join('') : ''}
 </body>
 </html>
 `.replace(/(<[a-z0-9]+\b[^>]*\bdata-i18n="(\w+)"[^>]*>)(<\/)/g, (_, open, key, close) => `${open}${escText(I18N.UI[lang]?.[key] ?? I18N.UI.en[key] ?? '')}${close}`);
@@ -229,7 +229,7 @@ const PRODUCT_CARDS = [['complete', 99], ['couple', 99], ['star', 49], ['birth',
     <button type="button" class="prod${k === 'complete' ? ' prod-best' : ''}" role="radio" aria-checked="false" data-product="${k}">
       ${k === 'complete' ? '<span class="prod-badge" data-rt="best_value"></span>' : NEW_PRODUCTS.includes(k) ? `<span class="prod-badge prod-new" data-rt="${k === 'couple' ? 'badge_two' : 'badge_new'}"></span>` : ''}
       <span class="prod-title" data-rt="title_${k}"></span>
-      <span class="prod-desc" data-rt="desc_${k}"></span>
+      <span class="prod-desc" data-rt="desc_${k}"></span>${k === 'complete' ? '\n      <span class="prod-extra" data-rt="monthly_badge"></span>' : ''}
       <span class="prod-foot"><span class="prod-price">₹${price}</span><span class="prod-pages" data-rt="pages_${k}"></span></span>
     </button>`).join('');
 write('reports.html', layout({
@@ -266,7 +266,12 @@ write('reports.html', layout({
     </div>
     <div id="rep-place2"></div>
   </fieldset>
-  <div class="field"><label for="r-email" data-rt="email"></label><input id="r-email" type="email" autocomplete="email" inputmode="email"></div>
+  <div class="row2">
+    <div class="field"><label for="r-email" data-rt="email"></label><input id="r-email" type="email" autocomplete="email" inputmode="email"></div>
+    <div class="field"><label for="r-phone" data-rt="phone"></label><input id="r-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></div>
+  </div>
+  <label class="rep-consent"><input id="r-consent" type="checkbox"> <span data-rt="consent_news"></span></label>
+  <p class="note" data-rt="data_note"></p>
   <button class="btn" type="submit" data-rt="btn_preview"></button>
 </form>
 <section id="rep-result" class="result" aria-live="polite" hidden></section>
@@ -296,10 +301,14 @@ prose('about.html', 'About', `<h1>About ${SITE.name}</h1>
 prose('privacy.html', 'Privacy policy', `<h1>Privacy policy</h1>
 <p>Last updated: ${SITE.updated}</p>
 <h2>Your birth details stay on your device</h2>
-<p>Names, dates, times and places you type are processed only in your browser. They are not sent to our servers or stored by us. Your language, city and chart-style choices are saved in your browser’s local storage so the site remembers them; you can clear them at any time in your browser settings.</p>
+<p>Names, dates, times and places you type are processed only in your browser. They are not sent to our servers or stored by us, except the short birth-data code needed for a paid report (see below). Your language, city and chart-style choices are saved in your browser’s local storage so the site remembers them; you can clear them at any time in your browser settings.</p>
 <p>Place search runs on our own offline list first. Only when it has few matches, when you tap “Search more places”, “Pick on map” or “Use my location” does your browser send the place name you typed, or the map point / your location’s coordinates, to OpenStreetMap services (Photon by komoot, Nominatim, and the OpenStreetMap map tiles) to find the place. Your location is asked for only when you tap “Use my location”, and is used only to fill the birth place box.</p>
 <h2>Paid reports</h2>
 <p>When you buy a detailed report, the report is still calculated in your browser. To take payment and deliver it we share only what is needed: Razorpay (our payment gateway) receives your email, the amount and a short code made from your birth date, time and place, so a paid report can be reopened later; your card or UPI details go directly to Razorpay and never reach us. The finished PDF is sent to your email through our email provider (Resend) and is not stored by us after sending. Payment records are kept by Razorpay as Indian law requires.</p>
+<h2>Customer list and monthly emails</h2>
+<p>After a successful payment we keep a short customer record: your name, email, mobile number (if you give it or type it at checkout), the report bought, the amount, your language, the birth-data code above, its time zone and the country of payment. We keep it in our own database (Cloudflare D1) only to deliver your report, to answer support and refund requests, and, for the Full Life Pack, to send the 12 monthly “month ahead” emails that are part of what you bought. Each monthly email has a link to stop them at any time.</p>
+<p>We send news and offers only if you tick the box at checkout, and you can withdraw that consent at any time from any email or by writing to us. We never sell or rent your details, and we do not share them with anyone except Razorpay (payment) and Resend (email delivery).</p>
+<p>We keep the record for as long as the monthly emails run plus up to 3 years for tax and accounting, then delete it. Under India’s Digital Personal Data Protection Act, 2023 you can ask us to show, correct or delete your data, or withdraw consent: write to <a href="mailto:${SITE.email}">${SITE.email}</a>. We reply within 7 days.</p>
 <h2>Advertising and cookies</h2>
 <p>This site may show ads from Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this and other websites. Google’s use of advertising cookies enables it and its partners to serve ads based on your visits to this site and/or other sites on the Internet. You can opt out of personalised advertising at <a href="https://www.google.com/settings/ads" rel="noopener">Google Ads Settings</a>, or opt out of some third-party vendors’ cookies at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>. Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from sites that use its services</a>.</p>
 <p>Visitors in the European Economic Area, the UK and Switzerland are shown a consent message (Google-certified CMP) before any personalised ads are served.</p>
@@ -323,7 +332,7 @@ prose('terms.html', 'Terms of use', `<h1>Terms of use</h1>
 <p>Last updated: ${SITE.updated}</p>
 <p>${SITE.name} (${SITE.url}) is run by ${SITE.seller}. By using the site you agree to these terms.</p>
 <h2>What we offer</h2>
-<p>Free tools (birth chart, porutham, panchangam, rasi palan) and paid detailed reports: Birth Report, Career &amp; Money Report, Marriage &amp; Mangal Dosha Report, Birth Star Secrets, Baby Naming Guide, Job &amp; Exam Timing and Abroad &amp; NRI Report (₹49 each), and the Full Life Pack (₹99, the Birth, Career and Marriage reports plus more sections) and Couple Match Report (₹99, two people). Each is a one-time payment, not a subscription. Prices are in Indian rupees and include all taxes. Buyers outside India pay 4.99 (₹49 reports) or 9.99 (₹99 reports) in their local currency, shown before payment; card payments are processed by Razorpay. Each paid report is a computer-generated document made from the birth details you enter, using traditional rules of Vedic astrology.</p>
+<p>Free tools (birth chart, porutham, panchangam, rasi palan) and paid detailed reports: Birth Report, Career &amp; Money Report, Marriage &amp; Mangal Dosha Report, Birth Star Secrets, Baby Naming Guide, Job &amp; Exam Timing and Abroad &amp; NRI Report (₹49 each), and the Full Life Pack (₹99, the Birth, Career and Marriage reports plus more sections) and Couple Match Report (₹99, two people). Each is a one-time payment, not a subscription. Prices are in Indian rupees and include all taxes. Buyers outside India pay 4.99 (₹49 reports) or 9.99 (₹99 reports) in their local currency, shown before payment; card payments are processed by Razorpay. Each paid report is a computer-generated document made from the birth details you enter, using traditional rules of Vedic astrology. The Full Life Pack includes 12 monthly “month ahead” emails, one each month on the day you bought it, which you can stop at any time.</p>
 <h2>Nature of astrology</h2>
 <p>Astrology is a traditional belief system, not a science. Reports are for cultural and personal interest. They do not predict events with certainty and are not medical, legal, financial, career or relationship advice. Do not make important decisions on the basis of a report alone. You must be 18 or older to buy a report.</p>
 <h2>Your responsibilities</h2>
@@ -331,7 +340,7 @@ prose('terms.html', 'Terms of use', `<h1>Terms of use</h1>
 <h2>Payment</h2>
 <p>Payments are processed by Razorpay Software Pvt. Ltd. We never see or store your card, UPI or bank details.</p>
 <h2>Delivery and refunds</h2>
-<p>Reports are delivered instantly on screen and by email. See the <a href="refund">refund and delivery policy</a>.</p>
+<p>Reports are delivered instantly on screen and by email. Full Life Pack monthly emails are sent on the purchase day of each of the next 12 months. See the <a href="refund">refund and delivery policy</a>.</p>
 <h2>Liability</h2>
 <p>To the extent the law allows, our total liability for any claim about a paid report is limited to the amount you paid for it.</p>
 <h2>Governing law</h2>
@@ -342,6 +351,7 @@ prose('refund.html', 'Refund, cancellation and delivery policy', `<h1>Refund, ca
 <p>Last updated: ${SITE.updated}</p>
 <h2>Delivery</h2>
 <p>All reports are digital. Nothing is shipped. Your report appears on screen right after payment, a PDF downloads to your device, and a copy is emailed to the address you give, usually within 5 minutes. You can reopen a paid report any time on the same device, or on any device with your payment ID and the same birth details.</p>
+<p>The Full Life Pack also includes 12 monthly “month ahead” emails, sent on the same day of each following month (on the last day for purchases made on the 29th–31st). If one does not arrive, check your spam folder or email us with your payment ID and we will resend it.</p>
 <h2>Refunds</h2>
 <ul>
 <li><strong>Not delivered:</strong> if you paid but did not receive your report because of a technical problem, email us within 7 days with your payment ID and we will deliver it or refund the full amount.</li>
