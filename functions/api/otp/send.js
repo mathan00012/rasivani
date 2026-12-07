@@ -2,6 +2,7 @@
 // Emails a 6-digit sign-in code, but only to an email that is in the customer list.
 // The reply is the same either way, so it does not tell anyone who has bought.
 // Max 5 codes per email per hour; a code lasts 10 minutes.
+import { MAIL_HEAD } from '../../../lib/rv-mail.js';
 import { json, validEmail, hmacHex, cleanKey } from '../../../lib/rv-pay.js';
 import { ensureSchema, ensureOtp } from '../../../lib/rv-db.js';
 
@@ -32,7 +33,7 @@ export async function onRequestPost({ request, env }) {
     body: JSON.stringify({
       from: env.MAIL_FROM, to: [email], reply_to: env.SUPPORT_EMAIL || undefined,
       subject: `${code} is your RasiVani code`,
-      html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23163f">
+      html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23163f">${MAIL_HEAD}
         <p>Your RasiVani sign-in code:</p>
         <p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p>
         <p>Enter it on <a href="${site}/reports.html">${site}/reports.html</a> under "Already paid?" to see your reports. It works for 10 minutes.</p>
