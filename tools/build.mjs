@@ -340,7 +340,7 @@ prose('terms.html', 'Terms of use', `<h1>Terms of use</h1>
 <h2>Payment</h2>
 <p>Payments are processed by Razorpay Software Pvt. Ltd. We never see or store your card, UPI or bank details.</p>
 <h2>Delivery and refunds</h2>
-<p>Reports are delivered instantly on screen and by email. Full Life Pack monthly emails are sent on the purchase day of each of the next 12 months. See the <a href="refund">refund and delivery policy</a>.</p>
+<p>Reports are digital products delivered instantly on screen and by email, so there are no refunds or cancellations after delivery (except non-delivery or a duplicate payment). Full Life Pack monthly emails are sent on the purchase day of each of the next 12 months. See the <a href="refund">refund and delivery policy</a>.</p>
 <h2>Liability</h2>
 <p>To the extent the law allows, our total liability for any claim about a paid report is limited to the amount you paid for it.</p>
 <h2>Governing law</h2>
@@ -349,6 +349,7 @@ ${policyContact}`);
 
 prose('refund.html', 'Refund, cancellation and delivery policy', `<h1>Refund, cancellation and delivery policy</h1>
 <p>Last updated: ${SITE.updated}</p>
+<p><strong>All reports are digital products, delivered instantly. Once a report has been delivered, there are no refunds or cancellations.</strong> The only exceptions are listed below: a report that never reached you, or a payment taken twice.</p>
 <h2>Delivery</h2>
 <p>All reports are digital. Nothing is shipped. Your report appears on screen right after payment, a PDF downloads to your device, and a copy is emailed to the address you give, usually within 5 minutes. You can reopen a paid report any time on the same device, or on any device with your payment ID and the same birth details.</p>
 <p>The Full Life Pack also includes 12 monthly “month ahead” emails, sent on the same day of each following month (on the last day for purchases made on the 29th–31st). If one does not arrive, check your spam folder or email us with your payment ID and we will resend it.</p>
@@ -357,7 +358,7 @@ prose('refund.html', 'Refund, cancellation and delivery policy', `<h1>Refund, ca
 <li><strong>Not delivered:</strong> if you paid but did not receive your report because of a technical problem, email us within 7 days with your payment ID and we will deliver it or refund the full amount.</li>
 <li><strong>Charged twice:</strong> duplicate payments for the same report are refunded in full.</li>
 <li><strong>Wrong birth details:</strong> if you typed a wrong date, time or place, email us within 7 days and we will send a corrected report once, free.</li>
-<li>Because a report is generated instantly and cannot be returned, we do not offer refunds for a change of mind once it has been delivered.</li>
+<li><strong>No refunds after delivery:</strong> a report is a digital product generated instantly and cannot be returned, so we do not refund or cancel it once it has been delivered, including for a change of mind or because you disagree with the astrological content.</li>
 </ul>
 <p>Approved refunds go back to the original payment method through Razorpay within 5–7 working days.</p>
 <h2>Cancellation</h2>

@@ -110,7 +110,7 @@
     const payBox = unlocked ? '' : `<div class="pay-box">
         <p class="pay-head"><strong>${esc(r('preview_head'))}</strong> · ${esc(r('preview_note'))}</p>
         <button type="button" class="btn" id="rep-buy">${esc(r('btn_buy', { price: money(current.product) }))}</button>
-        <p class="note">${esc(r('pay_note'))}</p><p class="note">${esc(r('delivery_note'))} <a href="refund.html" data-keep-lang>${esc(r('refund_link'))}</a></p>
+        <p class="note">${esc(r('pay_note'))}</p><p class="note"><strong>${esc(r('norefund_note'))}</strong></p><p class="note">${esc(r('delivery_note'))} <a href="refund.html" data-keep-lang>${esc(r('refund_link'))}</a></p>
         <p class="status" id="rep-status" role="status"></p>
       </div>`;
     const actions = unlocked ? `<div class="actions"><button type="button" class="btn" id="rep-pdf">${esc(r('btn_pdf'))}</button><button type="button" class="btn-secondary" id="rep-mail">${esc(r('btn_email'))}</button></div>
