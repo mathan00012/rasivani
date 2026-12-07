@@ -102,3 +102,8 @@ table.tara tr.hl th, table.tara tr.hl td { font-weight: 700; background: var(--a
 .rep-form .rep-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 400; margin: 4px 0 10px; cursor: pointer; }
 .rep-form .rep-consent input { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--accent); }
 .rep-form .row2 { align-items: end; }
+
+/* Email sign-in under "Already paid?" */
+.otp-form{margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(42,26,94,.12)}
+.otp-list{margin:.5rem 0 0;padding-left:1.2rem}
+.otp-list li{margin:.35rem 0}

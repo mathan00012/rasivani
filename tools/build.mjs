@@ -281,6 +281,13 @@ write('reports.html', layout({
     <div class="row2"><div class="field"><label for="rec-id" data-rt="payment_id"></label><input id="rec-id" autocomplete="off" spellcheck="false" placeholder="pay_XXXXXXXXXXXX"></div>
     <div class="field" style="align-self:end"><button class="btn-secondary" type="submit" data-rt="btn_recover"></button></div></div>
     <p class="status" id="rec-msg" role="status"></p></form>
+  <form id="otp-form" class="otp-form" novalidate><p class="note"><strong data-rt="otp_or"></strong></p>
+    <div class="row2"><div class="field"><label for="otp-email" data-rt="otp_email"></label><input id="otp-email" type="email" autocomplete="email" inputmode="email"></div>
+    <div class="field" style="align-self:end"><button class="btn-secondary" type="submit" data-rt="otp_send"></button></div></div>
+    <div class="row2" id="otp-step2" hidden><div class="field"><label for="otp-code" data-rt="otp_code"></label><input id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></div>
+    <div class="field" style="align-self:end"><button class="btn-secondary" type="button" id="otp-check" data-rt="otp_check"></button></div></div>
+    <p class="status" id="otp-msg" role="status"></p>
+    <ul id="otp-list" class="otp-list" hidden></ul></form>
 </details>
 </div>`
 }));
