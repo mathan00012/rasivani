@@ -1,0 +1,19 @@
+# Sends the Full Life Pack "month ahead" emails that are due today (one a month for 12 months, on the purchase day).
+# Runs every morning at 7:00 India time. The site does the work: this only knocks on /api/monthly-run.
+# Needs the repository secret ADMIN_TOKEN (same value as ADMIN_TOKEN in Cloudflare). See MONTHLY-EMAIL-SETUP.md.
+name: Monthly report emails
+on:
+  schedule:
+    - cron: '30 1 * * *'   # 01:30 UTC = 07:00 IST
+  workflow_dispatch:
+permissions: {}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send today's monthly emails
+        env:
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          if [ -z "$ADMIN_TOKEN" ]; then echo "ADMIN_TOKEN secret is not set yet; nothing to do."; exit 0; fi
+          curl -sS --fail-with-body -X POST -H "Authorization: Bearer $ADMIN_TOKEN" https://rasivani.com/api/monthly-run

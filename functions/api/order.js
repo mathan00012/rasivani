@@ -1,4 +1,4 @@
-// POST /api/order  { product, key, lang, email, name }  ->  { order_id, amount, key_id }
+// POST /api/order  { product, key, lang, email, name, phone?, news?, tz?, gender? }  ->  { order_id, amount, key_id }
 import { PRICES, json, rzp, validKey, validEmail, cleanKey, currencyFor, priceFor } from '../../lib/rv-pay.js';
 
 export async function onRequestPost({ request, env }) {
@@ -8,6 +8,12 @@ export async function onRequestPost({ request, env }) {
   if (!PRICES[product] || !validKey(b.key) || !validEmail(b.email)) return json({ error: 'bad_input' }, 400);
   try {
     const notes = { product, key: b.key, lang: String(b.lang || 'en').slice(0, 5), email: b.email, name: String(b.name || '').slice(0, 60) };
+    // For the customer list and the monthly emails (stored after payment, see lib/rv-db.js)
+    const phone = String(b.phone || '').replace(/[^0-9+]/g, '').slice(0, 16);
+    if (phone.replace(/\D/g, '').length >= 7) notes.phone = phone;
+    if (b.news) notes.news = '1';
+    if (b.tz !== undefined && b.tz !== '' && !isNaN(+b.tz) && Math.abs(+b.tz) <= 14) notes.tz = String(+b.tz);
+    if (b.gender === 'm' || b.gender === 'f') notes.g = b.gender;
     const make = (currency) => rzp(env, 'POST', '/orders', { amount: priceFor(product, currency), currency, receipt: `rv-${Date.now().toString(36)}`, notes });
     // Local currency first; if Razorpay refuses it, USD; then rupees.
     const tries = [...new Set([currencyFor(request.cf && request.cf.country), 'USD', 'INR'])];

@@ -26,8 +26,8 @@
   const tzLabel = (tz) => 'UTC' + (tz >= 0 ? '+' : '−') + Math.floor(Math.abs(tz)) + (Math.abs(tz) % 1 ? ':' + String(Math.round((Math.abs(tz) % 1) * 60)).padStart(2, '0') : '');
 
   // Walk local calendar days from today in time zone tz, calling fn(date, panchang at hh:mm)
-  function walkDays(n, tz, lat, lon, hh, mm, fn) {
-    const t = new Date(Date.now() + tz * 3600000);
+  function walkDays(n, tz, lat, lon, hh, mm, fn, from) {
+    const t = new Date((from != null ? +from : Date.now()) + tz * 3600000);
     for (let i = 0; i < n; i++) {
       const d = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + i));
       fn(d, root.Astro.panchang({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), hh, mm, tz, lat, lon }));
@@ -36,28 +36,28 @@
 
   // Star birthday: the day in the birth solar month (Sun in the same sidereal sign) when the birth star runs
   // at sunrise and for 6 nazhikas (2 h 24 min) after it. Sunrise is taken as 6 AM local, so the check is at 8:24.
-  function starBirthdays(star, sunRasi, tz, lat, lon, years) {
+  function starBirthdays(star, sunRasi, tz, lat, lon, years, from, days) {
     const hits = [];
-    walkDays(Math.round(years * 365.25) + 31, tz, lat, lon, 8, 24, (d, p) => {
+    walkDays(days || Math.round(years * 365.25) + 31, tz, lat, lon, 8, 24, (d, p) => {
       if (p.sunRasi === sunRasi && p.nakshatra.index === star) {
         const last = hits[hits.length - 1];
         if (last && d - last.d <= DAY) return; // same run of the star
         if (last && d - last.d < 40 * DAY) { last.twice = true; hits.push({ d, twice: true, second: true }); return; }
         hits.push({ d });
       }
-    });
+    }, from);
     return hits;
   }
 
   // Tara bala: count from the birth star to the day's star. Good taras: Sampat, Kshema, Sadhana, Mitra, Parama Mitra.
-  function taraDays(star, moonRasi, tz, lat, lon, n) {
+  function taraDays(star, moonRasi, tz, lat, lon, n, from) {
     const out = [], avoid = [];
     walkDays(n, tz, lat, lon, 9, 0, (d, p) => {
       const t = ((p.nakshatra.index - star + 27) % 27) % 9;
       const chandra = p.moonRasi === (moonRasi + 7) % 12;
       if (chandra) avoid.push(d);
       else if ([1, 3, 5, 7, 8].includes(t)) out.push({ d, t, star: p.nakshatra.index, wd: d.getUTCDay() });
-    });
+    }, from);
     return { good: out, avoid };
   }
 

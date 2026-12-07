@@ -30,6 +30,7 @@
   async function ensureText(l) {
     await loadScript('js/rt/en.js'); await loadScript('js/rt3/en.js');
     if (l !== 'en') { try { await loadScript(`js/rt/${l}.js`); await loadScript(`js/rt3/${l}.js`); } catch (e) { /* falls back to English */ } }
+    await loadScript('js/rt4.js'); window.RT4.apply();
   }
   // Data needed only by some reports, loaded when first used
   const PROD = (k) => ReportText.PRODUCTS[k] || {};
@@ -66,6 +67,7 @@
     return inp;
   }
   function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function validPhone(v) { return /^\+?[0-9][0-9 ()-]{6,18}$/.test(v) && v.replace(/\D/g, '').length >= 7; }
 
   function analyse(inp, gender) {
     const c = Astro.computeChart(inp);
@@ -149,17 +151,20 @@
     if (!current) return;
     const email = $('#r-email').value.trim();
     if (!validEmail(email)) { status(r('err_email'), true); $('#r-email').focus(); return; }
+    const phone = $('#r-phone') ? $('#r-phone').value.trim() : '';
+    if (phone && !validPhone(phone)) { status(r('err_phone'), true); $('#r-phone').focus(); return; }
     current.email = email;
     status(r('paying'));
     let order;
     try {
-      order = await api('/api/order', { product: current.product, key: current.key, lang: lang(), email, name: current.meta.name });
+      order = await api('/api/order', { product: current.product, key: current.key, lang: lang(), email, name: current.meta.name,
+        phone, news: !!($('#r-consent') && $('#r-consent').checked), tz: current.inp.tz, gender: current.gender || '' });
       await loadScript('https://checkout.razorpay.com/v1/checkout.js');
     } catch (e) { status(r('pay_unavailable'), true); return; }
     const rzp = new window.Razorpay({
       key: order.key_id, order_id: order.order_id, amount: order.amount, currency: order.currency || 'INR',
       name: 'RasiVani', description: r('title_' + current.product), image: new URL('icons/icon-192.png', location.href).href,
-      prefill: { email, name: current.meta.name || '' }, theme: { color: '#2a1a5e' },
+      prefill: Object.assign({ email, name: current.meta.name || '' }, phone ? { contact: phone } : {}), theme: { color: '#2a1a5e' },
       handler: (resp) => confirm({ order_id: resp.razorpay_order_id, payment_id: resp.razorpay_payment_id, signature: resp.razorpay_signature }),
       modal: { ondismiss: () => status('') }
     });
@@ -323,6 +328,8 @@
     $('#rec-form').addEventListener('submit', recover);
     $('#rep-saved').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openSaved(+b.dataset.open); });
     const lastEmail = store.get('rv-email'); if (lastEmail) $('#r-email').value = lastEmail;
+    const lastPhone = store.get('rv-phone'); if (lastPhone && $('#r-phone')) $('#r-phone').value = lastPhone;
+    if ($('#r-phone')) $('#r-phone').addEventListener('change', (e) => store.set('rv-phone', e.target.value.trim()));
     $('#r-email').addEventListener('change', (e) => store.set('rv-email', e.target.value.trim()));
     RV.onLang(async () => { await ensureText(lang()); paintStatic(); paintSaved(); if (current) paint(); });
   };
