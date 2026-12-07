@@ -1,6 +1,7 @@
 // POST /api/email { payment_id, product, key, token, email, lang, name, title, filename, pdf (base64) }
 // Emails the PDF made in the browser. Only to the address on the order or the Razorpay payment,
 // at most MAX_EMAILS times per payment, so it cannot be used to send mail to strangers.
+import { MAIL_HEAD } from '../../lib/rv-mail.js';
 import { json, safeEqual, unlockToken, validKey, paidOrder, rzp, MAX_EMAILS } from '../../lib/rv-pay.js';
 
 const clean = (s, n) => String(s || '').replace(/[\r\n<>]/g, ' ').slice(0, n);
@@ -24,7 +25,7 @@ export async function onRequestPost({ request, env }) {
   const title = clean(b.title, 80) || 'Your RasiVani report';
   const name = clean(b.name, 60);
   const site = new URL(request.url).origin;
-  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23163f">
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#23163f">${MAIL_HEAD}
     <p>Namaste${name ? ' ' + name : ''},</p>
     <p>Thank you for your order. Your <strong>${title}</strong> is attached as a PDF.</p>
     <p>You can also reopen it any time at <a href="${site}/reports.html">${site}/reports.html</a> → "Already paid?" with payment ID <strong>${pid}</strong>.</p>

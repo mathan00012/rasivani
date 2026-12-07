@@ -64,7 +64,7 @@
     const H = (k) => `<h2 style="font-size:17px;color:#c2185b;margin:22px 0 6px">${esc(t(k))}</h2>`;
     const disclaimer = (root.I18N.UI[lang] || root.I18N.UI.en).disclaimer;
     const subject = t('me_subject', { name: name || 'RasiVani', month });
-    const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#23163f;max-width:620px;margin:0 auto">
+    const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#23163f;max-width:620px;margin:0 auto"><p style="margin:0 0 18px"><a href="https://rasivani.com" style="text-decoration:none"><img src="https://rasivani.com/icons/icon-192.png" width="44" height="44" alt="RasiVani" style="vertical-align:middle;border-radius:10px;border:0"> <span style="font-size:21px;font-weight:bold;color:#2a1a5e;vertical-align:middle">RasiVani</span></a></p>
   <div style="background:#2a1a5e;color:#fff4df;padding:14px 18px;border-radius:10px 10px 0 0;font-weight:700">RasiVani · ${esc(month)}</div>
   <div style="border:1px solid #ecdcc8;border-top:0;padding:6px 18px 18px;border-radius:0 0 10px 10px">
   <p>${esc(t('me_hello', { name: name || '' }).replace(/\s+,/, ','))}</p>
