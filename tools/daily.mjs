@@ -16,6 +16,10 @@ import { fileURLToPath } from 'node:url';
 import { SITE, layout, STATIC_PAGES, toolHref } from './build.mjs';
 import { loadBlog, buildBlog, guideLinks, loadVideos } from './blog.mjs';
 import { buildPages, rasiPageHref, rasiPageLabel } from './pages.mjs';
+import { buildYear, yearData, YEAR_LANGS, YEARS } from './year.mjs';
+// Link to the yearly rasi palan from the daily pages
+const YEAR_LINK = { ta: '{y} ஆண்டு ராசி பலன் →', te: '{y} రాశి ఫలాలు →', hi: 'राशिफल {y} →', en: 'Rasi Palan {y} →' };
+const yearLink = (lang, slug) => (YEAR_LANGS.includes(lang) ? YEARS.map((y) => `<p class="wa-follow"><a href="rasi-palan-${y}/${lang}/${slug ? slug + '/' : ''}">${YEAR_LINK[lang].replace('{y}', y)}</a></p>`).join('') : '');
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 await import('../js/astro.js'); await import('../js/i18n.js'); await import('../js/palan-i18n.js'); await import('../js/palan-more-i18n.js');
@@ -166,6 +170,7 @@ function page(lang, dt, prevIso, nextIso, archive) {
   </div>
 </section>
 ${specialHtml(lang, dayFacts(dt))}
+${yearLink(lang)}
 <div class="palan-grid">
 ${cards}
 </div>
@@ -244,6 +249,7 @@ function signPage(lang, r, dt) {
   </div>
 </section>
 ${specialHtml(lang, f)}
+${yearLink(lang, slug)}
 <div class="sign-layout">
 <article class="sign-main">
   <section class="block"><h3>${esc(M.overview)}</h3><p class="overview">${esc(overview)}</p></section>
@@ -371,12 +377,16 @@ writeFileSync(join(root, 'rasi-palan', 'index.html'), layout({
 const blogUrls = buildBlog(root, todayIso, BLOG, await loadVideos());
 // Rasi and nakshatra pages (Tamil) and festival, amavasya and pournami pages (Tamil, Telugu)
 const pageUrls = buildPages(root, todayIso);
+// Yearly rasi palan (ta, te, hi, en) + data for the video maker
+const yearUrls = buildYear(root, todayIso);
+for (const y of YEARS) writeFileSync(join(root, 'social', `year-${y}.json`), JSON.stringify(yearData(y)));
 
 // Sitemap: tool pages in every language, each language's overview + 12 rasi pages, and the last 30 days
 const urls = STATIC_PAGES.map((p) => [`${SITE.url}/${p}`, todayIso]);
 urls.push([`${SITE.url}/rasi-palan/`, todayIso]);
 urls.push(...blogUrls);
 urls.push(...pageUrls);
+urls.push(...yearUrls);
 for (const lang of LANGS) {
   urls.push([`${SITE.url}/rasi-palan/${lang}/`, todayIso]);
   SLUG.forEach((s) => urls.push([`${SITE.url}/rasi-palan/${lang}/${s}/`, todayIso]));
