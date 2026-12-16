@@ -137,6 +137,8 @@ function segList(lang, segs, r) {
   return segs.map(({ s, h }) => ({ h, label: fill(U.in_house, { planet: '', sign: T.rasi[s.rasi], n: U.ord[h - 1] }).trim(), period: fill(U.period, { from: fmt(lang, s.from, { day: 'numeric', month: 'short' }), to: fmt(lang, s.to, { day: 'numeric', month: 'short' }) }) }));
 }
 
+// links to the Guru / Sani peyarchi pages (tools/peyarchi.mjs)
+const PEY = { ta: [['guru', 'குரு பெயர்ச்சி {y}'], ['sani', 'சனிப் பெயர்ச்சி {y}']], te: [['guru', 'గురు గోచారం {y}'], ['sani', 'శని గోచారం {y}']], hi: [['guru', 'गुरु गोचर {y}'], ['sani', 'शनि गोचर {y}']], en: [['guru', 'Guru Peyarchi {y}'], ['sani', 'Sani Peyarchi {y}']] };
 function rasiPage(lang, year, r) {
   const U = TXT[lang], T = I18N.TERMS[lang];
   const name = T.rasi[r], slug = RASI_SLUG[r];
@@ -188,6 +190,7 @@ ${block(U.remedy_h, `<ul>${remedies.map((t) => `<li>${esc(t)}</li>`).join('')}</
 ${block(fill(U.lucky_h, { rasi: name }), `<div class="table-wrap"><table><tbody><tr><th scope="row">${esc(U.lucky.day)}</th><td>${esc(WEEKDAY(lang, LORD_DAY[lord]))}</td></tr><tr><th scope="row">${esc(U.lucky.color)}</th><td>${esc(COLORS[lang][LORD_COLOR[lord]])}</td></tr><tr><th scope="row">${esc(U.lucky.number)}</th><td>${LORD_NUM[lord]}</td></tr></tbody></table></div>`)}
 ${block(U.faq_h, faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join(''))}
 <p class="cta-row"><a class="btn" href="${toolHref(lang, 'index.html')}">${esc(U.cta_chart)}</a> <a class="btn btn-ghost" href="reports?report=complete">${esc(U.cta_report)}</a></p>
+<p>${PEY[lang].map(([k, t]) => `<a href="${k}-peyarchi-${year}/${lang}/${slug}/">${esc(t.replace('{y}', year))} →</a>`).join(' · ')}</p>
 <p class="muted"><small>${esc(U.science)} ${esc(U.updated)}</small></p>
 ${block(U.other, `<ul class="archive">${others}</ul>`)}`;
   const graph = [
@@ -239,3 +242,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   for (const y of YEARS) { mkdirSync(join(root, 'social'), { recursive: true }); writeFileSync(join(root, 'social', `year-${y}.json`), JSON.stringify(yearData(y))); }
   console.log(`Yearly rasi palan: ${n} pages`);
 }
+
+// shared with tools/peyarchi.mjs
+export { TXT as YEAR_TXT, RASI_SLUG, page as yearPage };
