@@ -318,11 +318,25 @@ function makara(Y, lang) {
   const day = s.ms < sunsetMs(iso, lang) ? iso : addIso(iso, 1);
   return { day, rows: { sankranti: s.ms }, year: Y + 1 };
 }
+function puthandu(Y, lang) {
+  // Tamil New Year (Chithirai 1): the Sun enters Mesha; after sunset, the next day is Chithirai 1 (as for Thai 1)
+  const s = C.sankrantis(C.dayStart(`${Y + 1}-04-01`), C.dayStart(`${Y + 1}-05-01`)).find((x) => x.rasi === 0);
+  if (!s) return null;
+  const iso = C.istParts(s.ms).iso;
+  const day = s.ms < sunsetMs(iso, lang) ? iso : addIso(iso, 1);
+  return { day, rows: { sankranti: s.ms }, year: Y + 1 };
+}
+function ugadi(Y, lang) {
+  // Telugu New Year: Chaitra shukla pratipada, kept on the day it holds at sunrise
+  const sp = C.tithiSpans(C.dayStart(`${Y + 1}-03-01`), C.dayStart(`${Y + 1}-04-30`), [0]).find((x) => { const lm = C.lunarMonth((x.start + x.end) / 2); return lm.index === 0 && !lm.adhika; });
+  if (!sp) return null;
+  return { day: C.observedDay(sp, ...CITY[lang]), rows: { pratipada: sp }, year: Y + 1 };
+}
 const FESTS = {
-  ta: [['karthigai-deepam', karthigai], ['vaikunta-ekadasi', vaikunta], ['pongal', makara]],
-  te: [['karthika-pournami', karthikaPournami], ['vaikunta-ekadasi', vaikunta], ['sankranti', makara]]
+  ta: [['karthigai-deepam', karthigai], ['vaikunta-ekadasi', vaikunta], ['pongal', makara], ['tamil-puthandu', puthandu]],
+  te: [['karthika-pournami', karthikaPournami], ['vaikunta-ekadasi', vaikunta], ['sankranti', makara], ['ugadi', ugadi]]
 };
-const FEST_PAIR = { 'karthigai-deepam': 'karthika-pournami', 'karthika-pournami': 'karthigai-deepam', pongal: 'sankranti', sankranti: 'pongal', 'vaikunta-ekadasi': 'vaikunta-ekadasi' };
+const FEST_PAIR = { 'karthigai-deepam': 'karthika-pournami', 'karthika-pournami': 'karthigai-deepam', pongal: 'sankranti', sankranti: 'pongal', 'vaikunta-ekadasi': 'vaikunta-ekadasi', 'tamil-puthandu': 'none', ugadi: 'none' };
 // the next occurrence that is not more than 2 days in the past
 function nextFest(fn, lang, today) {
   const y0 = Number(today.slice(0, 4));
@@ -431,7 +445,7 @@ function festPage(lang, slug, f, today, exists) {
 <article class="sign-main">
   <section class="block">${tableRows(rows)}<p class="note">${esc(U.city_note)}</p></section>
   ${days}
-  ${F.body.map(([h, t]) => `<section class="block"><h2 class="h3">${esc(h)}</h2><p>${esc(t)}</p></section>`).join('\n  ')}
+  ${F.body.map(([h, t]) => `<section class="block"><h2 class="h3">${esc(h)}</h2><p>${esc(fill(t, vars))}</p></section>`).join('\n  ')}
   <div class="ad-slot" data-ad="fest-mid"></div>
   <aside class="guide-cta"><p>${esc(I18N.UI[lang].panchang_sub)}</p><a class="btn" href="${toolHref(lang, 'panchangam.html')}">${esc(I18N.UI[lang].nav_panchang)}</a></aside>
 </article>
