@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+body { margin: 0; background: #000; }
+</style></head>
+<body><canvas id="c"></canvas>
+<script>
+const GLYPH = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
+const c = document.getElementById('c'), x = c.getContext('2d');
+let W, H, F;
+function wrap(text, maxW) {
+  const words = String(text).split(' '); const lines = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line); return lines;
+}
+function text(t, cx, y, size, color, weight = 700, maxW = W * 0.84, lh = 1.35, align = 'center') {
+  x.font = `${weight} ${size}px ${F}, sans-serif`; x.fillStyle = color; x.textAlign = align; x.textBaseline = 'top';
+  const lines = String(t).split('\n').flatMap((part) => wrap(part, maxW)); lines.forEach((l, i) => x.fillText(l, cx, y + i * size * lh)); return y + lines.length * size * lh;
+}
+function stars(n, cx, y, size) {
+  x.font = `700 ${size}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top';
+  const s = '★'.repeat(n) + '☆'.repeat(5 - n); x.fillStyle = '#f5b82e'; x.fillText(s, cx, y); return y + size * 1.3;
+}
+function bg(r) {
+  const g = x.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, '#3b1460'); g.addColorStop(0.55, '#24184f'); g.addColorStop(1, '#0f1a3c');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // star dust (fixed seed)
+  let s = 11; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 160; i++) { x.globalAlpha = 0.15 + rnd() * 0.5; x.fillStyle = '#fff'; x.beginPath(); x.arc(rnd() * W, rnd() * H, rnd() * 2.2 + 0.4, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+  if (r != null) { x.globalAlpha = 0.09; x.font = `${Math.min(W, H) * 0.9}px sans-serif`; x.fillStyle = '#f5b82e'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(GLYPH[r] + '︎', W / 2, H * 0.52); x.globalAlpha = 1; }
+  // brand
+  x.fillStyle = '#f5b82e'; x.fillRect(W * 0.08, H - H * 0.075, W * 0.84, 3);
+  x.font = `700 ${Math.round(Math.min(W, H) * 0.034)}px sans-serif`; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText('rasivani.com', W / 2, H - H * 0.06);
+}
+function pill(t, cx, y, size) {
+  x.font = `700 ${size}px ${F}, sans-serif`; const w = x.measureText(t).width + size * 1.4;
+  x.fillStyle = 'rgba(245,184,46,0.16)'; x.strokeStyle = '#f5b82e'; x.lineWidth = 3;
+  x.beginPath(); x.roundRect(cx - w / 2, y, w, size * 1.7, size * 0.85); x.fill(); x.stroke();
+  x.fillStyle = '#ffd77a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, cx, y + size * 0.88); return y + size * 2.2;
+}
+window.draw = async (s) => {
+  W = s.w; H = s.h; c.width = W; c.height = H; F = s.font;
+  try { await document.fonts.load(`700 40px ${F}`); } catch (e) { /* system font */ }
+  const land = W > H; const U = Math.min(W, H) / 1080 * (land ? 1 : 1.22); const cx = W / 2;
+  const top = land ? H * 0.1 : H * 0.1, bottom = H * 0.9;
+  let off = 0;
+  for (let pass = 0; pass < 2; pass++) {
+  bg(s.rasi);
+  let y = top + off;
+  if (s.kicker) y = pill(s.kicker, cx, y, 44 * U);
+  if (s.kind === 'hook') {
+    y += 40 * U; y = text(s.title, cx, y, (land ? 120 : 132) * U, '#ffffff');
+    y += 20 * U; y = text(s.sub, cx, y, 60 * U, '#ffd77a', 700);
+    if (s.stars) { y += 40 * U; y = stars(s.stars, cx, y, 110 * U); }
+    if (s.note) { y += 20 * U; y = text(s.note, cx, y, 46 * U, '#e9e3ff', 400); }
+  } else if (s.kind === 'planet') {
+    y += 20 * U; y = text(s.title, cx, y, 84 * U, '#ffffff');
+    y += 16 * U; y = text(s.status, cx, y, 54 * U, '#ffd77a');
+    y += 26 * U; y = text(s.dates, cx, y, 46 * U, '#c9c1ff', 700);
+    y += 30 * U; y = text(s.body, cx, y, (land ? 50 : 54) * U, '#f4f1ff', 400, W * (land ? 0.72 : 0.84), 1.45);
+  } else if (s.kind === 'list') {
+    y += 20 * U; y = text(s.title, cx, y, 80 * U, '#ffffff');
+    for (const g of s.groups) {
+      y += 36 * U; y = text(g.h, cx, y, 54 * U, g.color || '#ffd77a');
+      y += 10 * U; for (const it of g.items) { y = text(it, cx, y, 50 * U, '#f4f1ff', 400); y += 6 * U; }
+    }
+  } else if (s.kind === 'meters') {
+    y += 20 * U; y = text(s.title, cx, y, 80 * U, '#ffffff'); y += 40 * U;
+    const bw = W * (land ? 0.5 : 0.78), x0 = cx - bw / 2;
+    for (const [label, v] of s.items) {
+      x.font = `700 ${48 * U}px ${F}, sans-serif`; x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText(label, x0, y);
+      y += 66 * U; const barW = bw * 0.6;
+      x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(x0, y + 10 * U, barW, 18 * U); x.fillStyle = '#f5b82e'; x.fillRect(x0, y + 10 * U, barW * v / 5, 18 * U);
+      x.font = `700 ${44 * U}px sans-serif`; x.textAlign = 'right'; x.fillText('★'.repeat(v) + '☆'.repeat(5 - v), x0 + bw, y - 4 * U);
+      y += 70 * U;
+    }
+  } else if (s.kind === 'cta') {
+    y += 60 * U; y = text(s.title, cx, y, 78 * U, '#ffffff'); y += 40 * U;
+    y = text('rasivani.com', cx, y, 96 * U, '#f5b82e', 700); y += 50 * U;
+    y = text(s.sub, cx, y, 54 * U, '#ffd77a'); y += 30 * U; y = text(s.note, cx, y, 44 * U, '#e9e3ff', 400);
+  }
+  off = Math.max(0, ((bottom - top) - (y - top)) / 2 - 20 * U);
+  }
+  return c.toDataURL('image/png');
+};
+</script></body></html>
