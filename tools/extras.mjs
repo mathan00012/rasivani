@@ -83,6 +83,8 @@ const CITIES_BY_LANG = {
   ml: ['thiruvananthapuram', 'kochi', 'kozhikode', 'thrissur', 'kannur', 'kottayam', 'chennai', 'dubai'],
   hi: ['new-delhi', 'lucknow', 'varanasi', 'jaipur', 'patna', 'bhopal', 'mumbai', 'hyderabad', 'bengaluru', 'chennai', 'dubai']
 };
+// Every city slug paired with a language that has no page for it (Google found some of these as 404s).
+export const missingCityPages = () => LANGS.flatMap((l) => Object.keys(CITY).filter((c) => !CITIES_BY_LANG[l].includes(c)).map((c) => [l, c]));
 const REF = { en: 'chennai', ta: 'chennai', te: 'hyderabad', kn: 'bengaluru', ml: 'kochi', hi: 'new-delhi' };
 const cityName = (slug, l) => CITY[slug][3][l] || CITY[slug][3].en;
 
