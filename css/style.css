@@ -796,3 +796,15 @@ html:not([data-script="en"]):not([data-script="hi"]):not([data-script="mr"]) .pr
 .bn-big { font: 700 64px/1 var(--script); color: var(--kumkum); margin: 4px 0 16px; }
 .bn-btn { width: auto; text-decoration: none; }
 .bn-note { max-width: 70ch; margin: 8px 0 40px; }
+
+/* Breadcrumbs that sit straight on the light page (rasi, nakshatra, festival, peyarchi pages): readable colours */
+main > .crumbs { color: var(--muted); font-size: 14px; margin: 14px 0 8px; }
+main > .crumbs a { color: var(--kumkum); text-decoration: underline; text-underline-offset: 2px; }
+/* Rasi page star list box */
+.star-box table th .en { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.star-box table thead th { text-align: left; font-size: 14px; }
+.tara-table th[scope=row] { font-size: 14px; min-width: 9.5em; }
+/* Peyarchi pages: tara by birth star */
+.tara-table td { text-align: center; font-size: 14px; }
+.tara-table td.tara-good { color: var(--teal); }
+.tara-table td.tara-bad { color: var(--kumkum); }

@@ -9,11 +9,19 @@ export default {
     nak_hub_title: '27 नक्षत्र: स्वभाव, मिलान, आज का फल',
     nak_hub_desc: 'अश्विनी से रेवती तक 27 नक्षत्रों की राशि, स्वामी, देवता, गण, योनि, नाड़ी (रज्जु), मिलने वाले नक्षत्र और आज का तारा फल।',
     // rashi page
-    rasi_title: '{rasi} राशि के नक्षत्र, स्वभाव और {month} का राशिफल',
+    rasi_en: ['Mesh', 'Vrishabh', 'Mithun', 'Kark', 'Singh', 'Kanya', 'Tula', 'Vrishchik', 'Dhanu', 'Makar', 'Kumbh', 'Meen'],
+    rasi_en_alt: ['Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'],
+    nak_en: ['Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'],
+    pada_en_all: 'all 4 charan', pada_en_some: 'charan {list}',
+    rasi_title: '{rasi} राशि के नक्षत्र ({stars}) | {en} Rashi Nakshatra',
+    rasi_desc: '{rasi} राशि के नक्षत्र: {naks}। {en} rashi nakshatra: {naks_en}। स्वामी ग्रह {lord}, स्वभाव, शुभ रंग, शुभ अंक, आज का फल और {month} का मासिक राशिफल।',
+    star_box_title: '{rasi} राशि के नक्षत्र और चरण ({en} Rashi Nakshatra)',
+    star_box_intro: '{rasi} राशि में कुल 9 नक्षत्र-चरण आते हैं:',
+    star_col: 'नक्षत्र', pada_col: 'चरण',
+    star_box_note: 'अपना नक्षत्र और चरण नहीं पता? जन्म तिथि, समय और स्थान डालकर मुफ़्त कुंडली में देखें।',
     rasi_h1: '{rasi} राशि',
-    rasi_desc: '{rasi} राशि के नक्षत्र: {naks}। स्वामी ग्रह {lord}, स्वभाव, शुभ रंग, शुभ अंक, आज का फल और {month} का मासिक राशिफल।',
     rasi_lede: '{rasi} राशि का स्वामी {lord} है। इस राशि में {naks} नक्षत्र आते हैं।',
-    rasi_kw: '{rasi} राशि, {rasi} राशिफल, {rasi} राशि के नक्षत्र, {rasi} राशि स्वभाव, {month} राशिफल, {slug} rashi',
+    rasi_kw: '{rasi} राशि, {rasi} राशिफल, {rasi} राशि के नक्षत्र, {rasi} राशि स्वभाव, {month} राशिफल, {slug} rashi, {en} rashi nakshatra, {alt} rashi nakshatra',
     facts: 'मुख्य जानकारी',
     lord: 'राशि स्वामी', element: 'तत्व', quality: 'स्वभाव (गुण)', naks: 'नक्षत्र', exalted: 'उच्च का ग्रह', debilitated: 'नीच का ग्रह',
     lucky_day: 'शुभ दिन', lucky_color: 'शुभ रंग', lucky_number: 'शुभ अंक', lucky_gem: 'राशि रत्न (परंपरा)', deity: 'आराध्य देव', none: 'कोई नहीं',
@@ -44,7 +52,7 @@ export default {
     tamil_months: ['मेष संक्रांति', 'वृषभ संक्रांति', 'मिथुन संक्रांति', 'कर्क संक्रांति', 'सिंह संक्रांति', 'कन्या संक्रांति', 'तुला संक्रांति', 'वृश्चिक संक्रांति', 'धनु संक्रांति', 'मकर संक्रांति', 'कुंभ संक्रांति', 'मीन संक्रांति'],
     rasi_faq: [
       ['{rasi} राशि का स्वामी कौन है?', '{rasi} राशि का स्वामी {lord} है। इसलिए परंपरा के अनुसार {day} की पूजा इस राशि के लिए शुभ मानी जाती है।'],
-      ['{rasi} राशि में कौन से नक्षत्र आते हैं?', '{naks}।'],
+      ['{rasi} राशि में कौन से नक्षत्र आते हैं? ({en} rashi nakshatra)', '{naks}। In English: {naks_en}.'],
       ['इस महीने {rasi} राशि का चंद्राष्टम कब है?', '{chandra}']
     ],
     // nakshatra page

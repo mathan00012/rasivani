@@ -119,9 +119,17 @@ function rasiPage(lang, r, today) {
   const overall = fill(U.month_overall[good >= 4 ? 2 : good >= 2 ? 1 : 0], { rasi: name });
 
   const file = `rasi/${lang}/${slug}/index.html`, url = `${SITE.url}/rasi/${lang}/${slug}/`;
-  const title = fill(U.rasi_title, { rasi: name, month: monthName(lang, today) });
-  const description = fill(U.rasi_desc, { rasi: name, lord: T.planet[lord], month, naks: nakList });
-  const faqVars = { rasi: name, lord: T.planet[lord], day: T.weekday[LORD_DAY[lord]], naks: nakList, chandra: chandraText };
+  const en = U.rasi_en[r], alt = U.rasi_en_alt[r];
+  const padaEn = (padas) => (padas.length === 4 ? U.pada_en_all : fill(U.pada_en_some, { list: padas.join(', ') }));
+  const naksEn = naks.map((n) => `${U.nak_en[n.star]} (${padaEn(n.padas)})`).join(', ');
+  const title = fill(U.rasi_title, { rasi: name, en, stars: naks.map((n) => T.nak[n.star]).join(', '), month: monthName(lang, today) });
+  const description = fill(U.rasi_desc, { rasi: name, en, lord: T.planet[lord], month, naks: nakList, naks_en: naksEn });
+  // the answer most searchers want, right under the heading: which stars and padams are in this rasi
+  const starBox = `<section class="block star-box" id="natchathiram"><h2 class="h3">${esc(fill(U.star_box_title, { rasi: name, en }))}</h2>
+    <p>${esc(fill(U.star_box_intro, { rasi: name, en }))}</p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">${esc(U.star_col)}</th><th scope="col">${esc(U.pada_col)}</th></tr></thead><tbody>${naks.map((n) => `<tr><th scope="row"><a href="nakshatra/${lang}/${NAK_SLUG[n.star]}/">${esc(T.nak[n.star])}</a> <span class="en">${esc(U.nak_en[n.star])}</span></th><td>${esc(padaText(lang, n.padas).replace(/[()]/g, ''))}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">${esc(U.star_box_note)} <a href="${toolHref(lang, 'index.html')}">${esc(I18N.UI[lang].btn_chart)} →</a></p></section>`;
+  const faqVars = { en, naks_en: naksEn, rasi: name, lord: T.planet[lord], day: T.weekday[LORD_DAY[lord]], naks: nakList, chandra: chandraText };
   const faq = U.rasi_faq.map(([q, a]) => [fill(q, faqVars), fill(a, faqVars)]);
   const facts = [
     [U.lord, T.planet[lord]], [U.element, U.elements[r % 4]], [U.quality, U.qualities[r % 3]], [U.naks, nakList],
@@ -136,6 +144,7 @@ function rasiPage(lang, r, today) {
 </div></section>
 <div class="sign-layout">
 <article class="sign-main">
+  ${starBox}
   <section class="block"><h2 class="h3">${esc(U.nature)}</h2><p class="overview">${esc(U.rasi_nature[r])}</p></section>
   <section class="block"><h2 class="h3">${esc(U.today)} · ${esc(longDate(lang, today))}</h2><p>${esc(P.house[hToday - 1])}${hToday === 8 ? ` <span class="chandra-tag">${esc(P.chandra)}</span>` : ''}</p>
     <p><a href="rasi-palan/${lang}/${slug}/">${esc(U.today_more)} →</a></p></section>
@@ -162,7 +171,7 @@ function rasiPage(lang, r, today) {
     crumbsLd([[SITE.name, `${SITE.url}/`], [U.all_rasis, `${SITE.url}/rasi/${lang}/`], [name, url]]),
     faqLd(faq)
   ];
-  return { file, url, html: page({ lang, file, title, description, body, ld, keywords: fill(TXT[lang].rasi_kw, { rasi: name, month: monthName(lang, today), slug }), alternates: rasiAlt((l) => `rasi/${l}/${slug}/`), langMap: rasiLangMap((l) => `rasi/${l}/${slug}/`) }) };
+  return { file, url, html: page({ lang, file, title, description, body, ld, keywords: fill(TXT[lang].rasi_kw, { rasi: name, en, alt, month: monthName(lang, today), slug }), alternates: rasiAlt((l) => `rasi/${l}/${slug}/`), langMap: rasiLangMap((l) => `rasi/${l}/${slug}/`) }) };
 }
 
 function rasiHub(lang, today) {
@@ -385,7 +394,7 @@ function lunarPage(lang, x, prev, next, today, exists) {
   const U = TXT[lang], T = I18N.TERMS[lang], P = PALAN[lang];
   const pre = x.kind; // 'am' | 'pm'
   const year = x.day.slice(0, 4), date = longDate(lang, x.day);
-  const vars = { month: monthName(lang, x.day), year, tmonth: x.month, date, start: moment(lang, x.span.start), end: moment(lang, x.span.end) };
+  const vars = { short: dayMonth(lang, x.day), month_en: MONTH_EN[Number(x.day.slice(5, 7)) - 1].replace(/^./, (c) => c.toUpperCase()), month: monthName(lang, x.day), year, tmonth: x.month, date, start: moment(lang, x.span.start), end: moment(lang, x.span.end) };
   const title = fill(U[`${pre}_title`], vars), description = fill(U[`${pre}_desc`], vars);
   const special = specialFor(lang, pre, x.span, x.day);
   const isMonday = C.sun(x.day).weekday === 1;
@@ -423,7 +432,7 @@ ${pre === 'am' && isMonday ? `<aside class="special"><p>${esc(U.monday_am)}</p><
 
 function festPage(lang, slug, f, today, exists) {
   const U = TXT[lang], F = U.fest[slug];
-  const date = longDate(lang, f.day), vars = { year: f.year, date };
+  const date = longDate(lang, f.day), vars = { year: f.year, date, short: dayMonth(lang, f.day) };
   const title = fill(F.title, vars), description = fill(F.desc, vars);
   const rows = [[TXT[lang].date, date]];
   for (const [k, label] of Object.entries(F.rows)) {
