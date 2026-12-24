@@ -337,6 +337,26 @@ const FESTS = {
   te: [['karthika-pournami', karthikaPournami], ['vaikunta-ekadasi', vaikunta], ['sankranti', makara], ['ugadi', ugadi]]
 };
 const FEST_PAIR = { 'karthigai-deepam': 'karthika-pournami', 'karthika-pournami': 'karthigai-deepam', pongal: 'sankranti', sankranti: 'pongal', 'vaikunta-ekadasi': 'vaikunta-ekadasi', 'tamil-puthandu': 'none', ugadi: 'none' };
+// Name of the big festival on an ISO day, for the first second of the daily Shorts (null if none)
+const FEST_NAME = {
+  ta: { 'karthigai-deepam': 'கார்த்திகை தீபம்', 'vaikunta-ekadasi': 'வைகுண்ட ஏகாதசி', pongal: 'தை பொங்கல்', 'tamil-puthandu': 'தமிழ்ப் புத்தாண்டு' },
+  te: { 'karthika-pournami': 'కార్తీక పౌర్ణమి', 'vaikunta-ekadasi': 'వైకుంఠ ఏకాదశి', sankranti: 'మకర సంక్రాంతి', ugadi: 'ఉగాది' },
+  hi: { 'vaikunta-ekadasi': 'वैकुंठ एकादशी', sankranti: 'मकर संक्रांति' }
+};
+const festCache = new Map();
+export function festivalOn(lang, iso) {
+  const names = FEST_NAME[lang];
+  if (!names) return null;
+  const list = (FESTS[lang] || FESTS.te).filter(([slug]) => names[slug]);
+  const y = Number(iso.slice(0, 4));
+  for (const [slug, fn] of list) for (const Y of [y - 1, y]) {
+    const key = `${lang}|${slug}|${Y}`;
+    if (!festCache.has(key)) festCache.set(key, fn(Y, lang));
+    const f = festCache.get(key);
+    if (f && f.day === iso) return names[slug];
+  }
+  return null;
+}
 // the next occurrence that is not more than 2 days in the past
 function nextFest(fn, lang, today) {
   const y0 = Number(today.slice(0, 4));

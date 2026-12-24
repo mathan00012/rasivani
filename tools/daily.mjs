@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, layout, STATIC_PAGES, toolHref } from './build.mjs';
 import { loadBlog, buildBlog, guideLinks, loadVideos } from './blog.mjs';
-import { buildPages, rasiPageHref, rasiPageLabel } from './pages.mjs';
+import { buildPages, rasiPageHref, rasiPageLabel, festivalOn } from './pages.mjs';
 import { buildYear, yearData, YEAR_LANGS, YEARS } from './year.mjs';
 import { buildPeyarchi, peyarchiData, PEYARCHI } from './peyarchi.mjs';
 // Link to the yearly rasi palan from the daily pages
@@ -305,9 +305,11 @@ function socialDay(lang, dt) {
   const special = [];
   if (f.sankranti != null) special.push(M.vrat.sankranti[0].replace('{rasi}', T.rasi[f.sankranti]));
   if (f.vrat) special.push(M.vrat[f.vrat][0]);
+  const NEW_YEAR = { ta: 'ஆங்கிலப் புத்தாண்டு', te: 'నూతన సంవత్సరం', hi: 'नव वर्ष', kn: 'ಹೊಸ ವರ್ಷ', ml: 'പുതുവത്സരം', en: 'New Year' };
+  const festival = festivalOn(lang, iso(y, m, d)) || (m === 1 && d === 1 ? NEW_YEAR[lang] || null : null);
   return {
     date: iso(y, m, d), dateText: longDate(lang, dt), title: fill(M.day_title, { date: titleDate(lang, dt) }),
-    tithi: tithiName, nakshatra: T.nak[pc.nakshatra.index], chandrashtamam: T.rasi[pc.chandrashtamaRasi], special,
+    tithi: tithiName, nakshatra: T.nak[pc.nakshatra.index], chandrashtamam: T.rasi[pc.chandrashtamaRasi], special, festival,
     rahu: pcNoon.kalam ? `${hhmm(pcNoon.kalam.rahu[0])} – ${hhmm(pcNoon.kalam.rahu[1])}` : '', city: ref[0],
     signs: SLUG.map((slug, r) => {
       const h = ((pc.moonRasi - r + 12) % 12) + 1;
