@@ -153,13 +153,16 @@ for (const lang of LANGS) {
     let tsec = 0;
     const push = (s, secs) => { specs.push([s, secs]); tsec += secs; };
     intro.forEach((s, i) => push(s, i === 0 ? 6 : 12));
-    for (let r = 0; r < 12; r++) { chapters.push([tsec, t.rasi[r]]); rasiSlides(lang, U, d, r, false).forEach((s, i) => push(s, i === 0 ? 6 : i === 4 ? 8 : 9.5)); }
+    for (let r = 0; r < 12; r++) { chapters.push([specs.length, t.rasi[r]]); rasiSlides(lang, U, d, r, false).forEach((s, i) => push(s, i === 0 ? 6 : i === 4 ? 8 : 9.5)); }
     push({ kind: 'cta', rasi: null, kicker: 'RasiVani', title: v.cta, sub: v.cta_sub, note: v.comment }, 8);
     const clips = [];
     for (let i = 0; i < specs.length; i++) {
       const png = join(dir, 'work', `s${String(i).padStart(2, '0')}.png`); await render({ ...specs[i][0], w: 1920, h: 1080, font: v.font }, png);
       const mp4 = png.replace(/\.png$/, '.mp4'); clip(png, mp4, specs[i][1], 1920, 1080); clips.push(mp4);
     }
+    // chapter times from the real clip lengths (zoompan output runs shorter than the planned seconds)
+    const lens = clips.map((c) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', c]).toString().trim()));
+    for (const ch of chapters) ch[0] = lens.slice(0, ch[0]).reduce((a, b) => a + b, 0);
     const dur = join_(clips, process.env.MUSIC_LONG || join(HERE, 'music-long.wav'), join(dir, `rasi-palan-2027-${lang}-all-12.mp4`), join(dir, 'work'));
     const ts = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
     writeFileSync(join(dir, 'title.txt'), v.long_name);
