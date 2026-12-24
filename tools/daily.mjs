@@ -18,6 +18,7 @@ import { loadBlog, buildBlog, guideLinks, loadVideos } from './blog.mjs';
 import { buildPages, rasiPageHref, rasiPageLabel, festivalOn } from './pages.mjs';
 import { buildYear, yearData, YEAR_LANGS, YEARS } from './year.mjs';
 import { buildPeyarchi, peyarchiData, PEYARCHI } from './peyarchi.mjs';
+import { buildPongal, pongalData, PONGAL_YEARS } from './pongal.mjs';
 // Link to the yearly rasi palan from the daily pages
 const YEAR_LINK = { ta: '{y} ஆண்டு ராசி பலன் →', te: '{y} రాశి ఫలాలు →', hi: 'राशिफल {y} →', en: 'Rasi Palan {y} →' };
 const PEY_LINK = { ta: { guru: 'குரு பெயர்ச்சி {y} →', sani: 'சனிப் பெயர்ச்சி {y} →' }, te: { guru: 'గురు గోచారం {y} →', sani: 'శని గోచారం {y} →' }, hi: { guru: 'गुरु गोचर {y} →', sani: 'शनि गोचर {y} →' }, en: { guru: 'Guru Peyarchi {y} →', sani: 'Sani Peyarchi {y} →' } };
@@ -388,6 +389,9 @@ for (const y of YEARS) writeFileSync(join(root, 'social', `year-${y}.json`), JSO
 // Guru and Sani peyarchi pages (ta, te, hi, en) + data for the video maker
 const peyUrls = buildPeyarchi(root, todayIso);
 writeFileSync(join(root, 'social', 'peyarchi.json'), JSON.stringify(peyarchiData()));
+// Pongal / Makara Sankranti rasi palan pages (ta, te, hi) + data for the Shorts maker
+const pongalUrls = buildPongal(root, todayIso);
+for (const y of PONGAL_YEARS) writeFileSync(join(root, 'social', `pongal-${y}.json`), JSON.stringify(pongalData(y)));
 
 // Sitemap: tool pages in every language, each language's overview + 12 rasi pages, and the last 30 days
 const urls = STATIC_PAGES.map((p) => [`${SITE.url}/${p}`, todayIso]);
@@ -396,6 +400,7 @@ urls.push(...blogUrls);
 urls.push(...pageUrls);
 urls.push(...yearUrls);
 urls.push(...peyUrls);
+urls.push(...pongalUrls);
 for (const lang of LANGS) {
   urls.push([`${SITE.url}/rasi-palan/${lang}/`, todayIso]);
   SLUG.forEach((s) => urls.push([`${SITE.url}/rasi-palan/${lang}/${s}/`, todayIso]));
