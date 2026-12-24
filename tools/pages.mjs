@@ -450,6 +450,8 @@ ${pre === 'am' && isMonday ? `<aside class="special"><p>${esc(U.monday_am)}</p><
     keywords: `${kindName} ${monthName(lang, x.day)} ${year}, ${x.month} ${kindName}, ${kindName} ${year}, ${pre === 'am' ? 'amavasya' : 'pournami'} ${MONTH_EN[Number(x.day.slice(5, 7)) - 1]} ${year}` }) };
 }
 
+// festival pages link to the matching rasi palan pages (tools/pongal.mjs)
+const PONGAL_LINK = { pongal: ['pongal-rasi-palan', 'பொங்கல் ராசி பலன் {year}: 12 ராசிகளுக்கும் தை மாத பலன்'], sankranti: ['sankranti-rasi-phalalu', 'సంక్రాంతి రాశి ఫలాలు {year}: 12 రాశులకు'] };
 function festPage(lang, slug, f, today, exists) {
   const U = TXT[lang], F = U.fest[slug];
   const date = longDate(lang, f.day), vars = { year: f.year, date, short: dayMonth(lang, f.day) };
@@ -474,6 +476,7 @@ function festPage(lang, slug, f, today, exists) {
 <article class="sign-main">
   <section class="block">${tableRows(rows)}<p class="note">${esc(U.city_note)}</p></section>
   ${days}
+  ${PONGAL_LINK[slug] ? `<aside class="guide-cta"><a class="btn" href="${PONGAL_LINK[slug][0]}-${f.year}/${lang}/">${esc(fill(PONGAL_LINK[slug][1], { year: f.year }))} →</a></aside>` : ''}
   ${F.body.map(([h, t]) => `<section class="block"><h2 class="h3">${esc(h)}</h2><p>${esc(fill(t, vars))}</p></section>`).join('\n  ')}
   <div class="ad-slot" data-ad="fest-mid"></div>
   <aside class="guide-cta"><p>${esc(I18N.UI[lang].panchang_sub)}</p><a class="btn" href="${toolHref(lang, 'panchangam.html')}">${esc(I18N.UI[lang].nav_panchang)}</a></aside>
