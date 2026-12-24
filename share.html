@@ -64,7 +64,7 @@
   <div id="videoOut"></div>
   <div class="grid" id="grid"></div>
   <details open><summary>Caption (paste under the post)</summary>
-    <p class="help">Already copied when you press "Copy caption". On YouTube use the first line as the title.</p>
+    <p class="help">Already copied when you press "Copy caption". The first line is the ready YouTube title (channel handle + date hashtags): paste it in the title box, the rest is the description.</p>
     <textarea id="caption" aria-label="Caption"></textarea>
   </details>
 </main>
@@ -93,6 +93,23 @@
     or: '#ରାଶିଫଳ #OdiaAstrology #RasiVani'
   };
   const SITE = 'rasivani.com';
+  // Words for the first second of the video (the hook) and the pinned comment
+  const HOOK = {
+    ta: { lucky: 'இன்று அதிர்ஷ்டம்', careful: 'கவனம்', ask: 'உங்கள் ராசி எது? பாருங்கள்', comment: 'உங்கள் ராசி என்ன? கமெண்டில் சொல்லுங்கள் 👇' },
+    te: { lucky: 'ఈరోజు అదృష్టం', careful: 'జాగ్రత్త', ask: 'మీ రాశి ఏది? చూడండి', comment: 'మీ రాశి ఏది? కామెంట్‌లో చెప్పండి 👇' },
+    hi: { lucky: 'आज भाग्यशाली', careful: 'सावधान', ask: 'आपकी राशि कौन सी? देखिए', comment: 'आपकी राशि कौन सी है? कमेंट में लिखें 👇' },
+    kn: { lucky: 'ಇಂದು ಅದೃಷ್ಟ', careful: 'ಎಚ್ಚರಿಕೆ', ask: 'ನಿಮ್ಮ ರಾಶಿ ಯಾವುದು? ನೋಡಿ', comment: 'ನಿಮ್ಮ ರಾಶಿ ಯಾವುದು? ಕಾಮೆಂಟ್ ಮಾಡಿ 👇' },
+    ml: { lucky: 'ഇന്ന് ഭാഗ്യം', careful: 'ശ്രദ്ധിക്കുക', ask: 'നിങ്ങളുടെ രാശി ഏത്? നോക്കൂ', comment: 'നിങ്ങളുടെ രാശി ഏത്? കമന്റ് ചെയ്യൂ 👇' },
+    en: { lucky: 'Lucky today', careful: 'Be careful', ask: 'Find your rasi below', comment: 'Which is your rasi? Tell us in the comments 👇' }
+  };
+  const hookOf = (lang) => HOOK[lang] || HOOK.en;
+  // What makes this day different: festival or vrat day, the two luckiest rasis, the chandrashtamam rasi
+  function dayHook(d) {
+    const sum = (s) => s.scores.reduce((a, b) => a + b, 0);
+    const best = d.signs.map((s, i) => [sum(s), -i, s]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).slice(0, 2).map((x) => x[2]);
+    const spec = [d.festival].concat(d.special || []).filter(Boolean);
+    return { headline: spec[0] || '', best, chandra: d.signs.find((s) => s.chandra) };
+  }
   const C = { night: '#2a1a5e', night2: '#43207a', deep: '#1a0f3d', gold: '#f2a516', cream: '#fff4df', muted: '#d9c8f0', kumkum: '#c2185b', star: '#ffd27a' };
   const $ = (id) => document.getElementById(id);
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -307,11 +324,26 @@
     const a = document.createElement('a'); a.href = url; a.download = fileName(i); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
-  function caption() {
-    const d = data.days[+$('day').value], lang = data.lang;
-    const lines = d.signs.map((s) => `${s.glyph} ${s.name} ${'★'.repeat(overall(s.scores))}${'☆'.repeat(5 - overall(s.scores))}${s.chandra ? ' · ' + data.labels.chandra : ''}`);
-    return `${data.h1} · ${d.dateText}\n${data.labels.tithi}: ${d.tithi} · ${data.labels.nakshatra}: ${d.nakshatra}${d.special.length ? ' · ' + d.special.join(' · ') : ''}\n\n${lines.join('\n')}\n\n${CTA[lang] || CTA.en}: https://${SITE}/rasi-palan/${lang}/\n\n${TAGS[lang] || TAGS.en}`;
+  // First caption line = ready-to-paste YouTube title: day title, channel handle, #25th #december #2026 #tamilrasipalan
+  const HANDLE = { ta: '@rasivani.official', te: '@rasivani.telugu', hi: '@RasiVani-hindi' };
+  const LANG_TAG = { ta: 'tamilrasipalan', te: 'telugurasipalithalu', hi: 'hindirashifal', kn: 'kannadarashibhavishya', ml: 'malayalamrasiphalam', en: 'dailyhoroscope' };
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  function titleLine(d, k) {
+    const [y, m, dd] = d.date.split('-').map(Number);
+    const suf = dd % 100 >= 11 && dd % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[dd % 10] || 'th';
+    const tail = `${HANDLE[data.lang] ? ' ' + HANDLE[data.lang] : ''} #${dd}${suf} #${MONTHS[m - 1]} #${y}${LANG_TAG[data.lang] ? ' #' + LANG_TAG[data.lang] : ''}`;
+    const head = d.title.split(':')[0].replace(/,/g, '').trim();
+    const withSpecial = (d.special && d.special.length ? d.special[0] + ' · ' : '') + head;
+    return ((withSpecial + tail).length <= 100 ? withSpecial : head) + tail;
   }
+  function caption() {
+    const d = data.days[+$('day').value], lang = data.lang, H = hookOf(lang), k = dayHook(d);
+    const hookLine = (k.headline ? ' · ' + k.headline : '') + ` · ${H.lucky}: ${k.best.map((s) => s.name).join(', ')}`;
+    const lines = d.signs.map((s) => `${s.glyph} ${s.name} ${'★'.repeat(overall(s.scores))}${'☆'.repeat(5 - overall(s.scores))}${s.chandra ? ' · ' + data.labels.chandra : ''}`);
+    return `${titleLine(d, k)}\n${data.h1} · ${d.dateText}${hookLine}\n${data.labels.tithi}: ${d.tithi} · ${data.labels.nakshatra}: ${d.nakshatra}${d.special.length ? ' · ' + d.special.join(' · ') : ''}\n\n${lines.join('\n')}\n\n${CTA[lang] || CTA.en}: https://${SITE}/rasi-palan/${lang}/\n\n${H.comment}\n\n${TAGS[lang] || TAGS.en}`;
+  }
+  // the comment to pin under the Short (the weekly Shorts maker saves it as pinned-comment.txt)
+  window.rvPinned = () => `${hookOf(data.lang).comment}\n${CTA[data.lang] || CTA.en}: https://${SITE}/rasi-palan/${data.lang}/`;
   const say = (t) => { $('status').textContent = t; };
 
   // ---------- share / download all ----------
@@ -411,9 +443,52 @@
     }
   }
 
-  // ---------- Shorts / Reels video: 13 slides of 3 seconds, then a 3-second rasivani.com end card, 1080×1920 ----------
-  const VW = 1080, VH = 1920, FPS = 30, PER = 3000, FADE = 400, ENDCARD = 3000;
-  const videoMs = 13 * PER + ENDCARD;
+  // ---------- Shorts / Reels video, 1080×1920, about 29 seconds ----------
+  // 1.5 s hook (the day's special + luckiest rasis), 2 s all-12 card, 2 s per rasi, 1.5 s rasivani.com end card.
+  // The hook changes every day, so YouTube does not see each day's Short as a copy of yesterday's.
+  const VW = 1080, VH = 1920, FPS = 30, FADE = 300;
+  const SEG = [1500, 2000].concat(Array(12).fill(2000), [1500]);
+  const SEG_START = SEG.map((_, i) => SEG.slice(0, i).reduce((a, b) => a + b, 0));
+  const videoMs = SEG.reduce((a, b) => a + b, 0);
+  function hookCard(ctx) {
+    const d = data.days[+$('day').value], lang = data.lang, fam = fontOf(lang), H = hookOf(lang), k = dayHook(d);
+    background(ctx, VW, VH, 99);
+    brandRow(ctx, VW, d, fam, 150);
+    let y = 330;
+    // big headline: the festival or vrat day, else the page title
+    if (k.headline) {
+      ctx.save(); ctx.shadowColor = 'rgba(242,165,22,.55)'; ctx.shadowBlur = 40;
+      y = para(ctx, k.headline, VW / 2, y, VW - 100, { size: 132, min: 76, weight: 700, fam, color: C.gold, maxLines: 2, lh: 1.25, align: 'center' });
+      ctx.restore();
+      y = para(ctx, data.h1, VW / 2, y + 10, VW - 140, { size: 54, min: 36, weight: 600, fam, color: C.cream, maxLines: 1, lh: 1.3, align: 'center' });
+    } else {
+      y = para(ctx, data.h1, VW / 2, y + 30, VW - 100, { size: 112, min: 70, weight: 700, fam, color: C.cream, maxLines: 2, lh: 1.25, align: 'center' });
+    }
+    // luckiest rasis
+    y = Math.max(y + 50, 760);
+    const boxH = 470;
+    rrect(ctx, 60, y, VW - 120, boxH, 36); ctx.fillStyle = 'rgba(242,165,22,.16)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(242,165,22,.75)'; ctx.lineWidth = 4; ctx.stroke();
+    fitText(ctx, H.lucky, VW / 2, y + 34, VW - 200, 58, 700, fam, C.gold, 'center');
+    k.best.forEach((s, i) => {
+      const cx = VW / 2 + (i === 0 ? -240 : 240), cy = y + 130;
+      ctx.font = '400 110px "Noto Sans Symbols", "Segoe UI Symbol", sans-serif'; ctx.fillStyle = C.star; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(s.glyph, cx, cy); ctx.textAlign = 'left';
+      fitText(ctx, s.name, cx, cy + 130, 430, 70, 700, fam, C.cream, 'center');
+      stars(ctx, overall(s.scores), cx, cy + 226, 50, 'center');
+    });
+    y += boxH + 40;
+    // chandrashtamam rasi
+    if (k.chandra) {
+      rrect(ctx, 60, y, VW - 120, 150, 30); ctx.fillStyle = 'rgba(194,24,91,.85)'; ctx.fill();
+      fitText(ctx, `⚠ ${H.careful}: ${k.chandra.name} · ${data.labels.chandra}`, VW / 2, y + 46, VW - 180, 56, 700, fam, '#fff', 'center');
+      y += 190;
+    }
+    // ask the viewer to keep watching
+    fitText(ctx, H.ask, VW / 2, Math.min(y + 20, VH - 380), VW - 160, 60, 700, fam, C.cream, 'center');
+    const ay = Math.min(y + 110, VH - 290);
+    ctx.fillStyle = C.gold; ctx.beginPath(); ctx.moveTo(VW / 2 - 46, ay); ctx.lineTo(VW / 2 + 46, ay); ctx.lineTo(VW / 2, ay + 56); ctx.closePath(); ctx.fill();
+  }
   function endCard(ctx) {
     const lang = data.lang, fam = fontOf(lang);
     background(ctx, VW, VH, 0);
@@ -429,19 +504,22 @@
   }
   function videoFrames() {
     const keepSize = $('size').value; $('size').value = 'story';
+    const canvas = () => { const c = document.createElement('canvas'); c.width = VW; c.height = VH; return c; };
     const frames = [];
-    for (let i = 0; i < 13; i++) { const c = document.createElement('canvas'); c.width = VW; c.height = VH; drawSlide(c.getContext('2d'), i); frames.push(c); }
-    const c = document.createElement('canvas'); c.width = VW; c.height = VH; endCard(c.getContext('2d')); frames.push(c);
+    let c = canvas(); hookCard(c.getContext('2d')); frames.push(c);
+    for (let i = 0; i < 13; i++) { c = canvas(); drawSlide(c.getContext('2d'), i); frames.push(c); }
+    c = canvas(); endCard(c.getContext('2d')); frames.push(c);
     $('size').value = keepSize;
     return frames;
   }
   // draws the video at time t (ms): slow zoom-in on every slide, cross-fade, fade to dark at the very end
   function paint(ctx, frames, t) {
-    const i = Math.min(frames.length - 1, Math.floor(t / PER)), into = t - i * PER, span = i === frames.length - 1 ? ENDCARD : PER;
+    let i = 0; while (i < SEG.length - 1 && t >= SEG_START[i + 1]) i++;
+    const into = t - SEG_START[i], span = SEG[i];
     const zoomed = (f, p) => { const z = 1 + 0.045 * p, w = VW * z, h = VH * z; ctx.drawImage(f, (VW - w) / 2, (VH - h) / 2, w, h); };
     ctx.globalAlpha = 1; zoomed(frames[i], Math.min(1, into / span));
-    if (into > PER - FADE && i < frames.length - 1) { ctx.globalAlpha = (into - (PER - FADE)) / FADE; zoomed(frames[i + 1], 0); ctx.globalAlpha = 1; }
-    if (t > videoMs - 700) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, (t - (videoMs - 700)) / 700)})`; ctx.fillRect(0, 0, VW, VH); }
+    if (into > span - FADE && i < frames.length - 1) { ctx.globalAlpha = (into - (span - FADE)) / FADE; zoomed(frames[i + 1], 0); ctx.globalAlpha = 1; }
+    if (t > videoMs - 600) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, (t - (videoMs - 600)) / 600)})`; ctx.fillRect(0, 0, VW, VH); }
   }
   const musicSeed = () => +data.days[+$('day').value].date.replace(/-/g, '') + data.lang.charCodeAt(0);
   function loadScript(src) {
@@ -476,7 +554,7 @@
     if (audio) {
       say('Making the music…');
       const oac = new OfflineAudioContext(2, Math.ceil(RATE * seconds), RATE);
-      addMusic(oac, oac.destination, 0, seconds, mode, PER / 1000, musicSeed());
+      addMusic(oac, oac.destination, 0, seconds, mode, 2, musicSeed());
       const buf = await oac.startRendering();
       const aenc = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: (e) => { failed = e; } });
       aenc.configure(audio.cfg);
@@ -511,7 +589,7 @@
     if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('This browser cannot make videos. Please use Chrome.');
     const AC = window.AudioContext || window.webkitAudioContext;
     let ac = null, track = null;
-    if (mode !== 'none' && AC) { ac = new AC(); const dest = ac.createMediaStreamDestination(); addMusic(ac, dest, ac.currentTime + 0.1, videoMs / 1000, mode, PER / 1000, musicSeed()); track = dest.stream.getAudioTracks()[0]; }
+    if (mode !== 'none' && AC) { ac = new AC(); const dest = ac.createMediaStreamDestination(); addMusic(ac, dest, ac.currentTime + 0.1, videoMs / 1000, mode, 2, musicSeed()); track = dest.stream.getAudioTracks()[0]; }
     const type = (track
       ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
       : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm']).find((t) => MediaRecorder.isTypeSupported(t));
