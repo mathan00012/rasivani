@@ -734,7 +734,7 @@
     if (page === 'chart') initChart();
     if (page === 'match') initMatch();
     if (page === 'panchang') initPanch();
-    if (page === 'reports' && window.initReports) window.initReports({ placeField, wirePlace, readBirth, t, lang: () => lang, onLang: (fn) => langHooks.push(fn) });
+    if (page === 'reports' && window.initReports) window.initReports({ placeField, wirePlace, readBirth, readPlace, t, lang: () => lang, onLang: (fn) => langHooks.push(fn) });
     if (window.RVExtra && window.RVExtra[page]) window.RVExtra[page]();
     applyLang(detectLang());
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

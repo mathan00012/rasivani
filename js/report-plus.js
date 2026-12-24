@@ -296,7 +296,8 @@
         return hook(s('cs_hook')) + one(n1, f) + one(n2, C.other);
       }
     }
-    return '';
+    // Personal Muhurtham Planner
+    return root.Muhurtham ? root.Muhurtham.section(key, f, meta, x) : '';
   }
 
   function teaser(k, f, x) {
@@ -314,7 +315,7 @@
       case 'cplwhy': return s('teaser_cplwhy');
       case 'cpltime': return f.couple ? s('teaser_periods', { n: f.couple.overlap.length }) : null;
     }
-    return null;
+    return root.Muhurtham ? root.Muhurtham.teaser(k, f, x) : null;
   }
 
   root.ReportPlus = { extras, couple, section, teaser, starBirthdays, taraDays, sylCount, SKY };

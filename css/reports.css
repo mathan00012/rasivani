@@ -76,6 +76,9 @@ table.year12 td.wrap { white-space: normal; min-width: 220px; }
 .por-list li.v0 strong { color: var(--bad); }
 .por-list li.v2 strong { color: var(--good); }
 table.tara tr.hl th, table.tara tr.hl td { font-weight: 700; background: var(--accent-soft); }
+table.muh tr.hl th, table.muh tr.hl td { font-weight: 700; background: var(--accent-soft); }
+table.muh td.muh-stars { color: var(--accent, #b8860b); letter-spacing: 1px; white-space: nowrap; }
+table.muh td { vertical-align: top; }
 .pdf-sheet .rep-hook { color: #23163f; }
 
 /* Cover page: key takeaways + contents; bullets; "From the texts" quote box (Dec 2026) */

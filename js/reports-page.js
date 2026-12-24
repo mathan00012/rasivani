@@ -28,8 +28,8 @@
     return loaded[src];
   }
   async function ensureText(l) {
-    await loadScript('js/rt/en.js'); await loadScript('js/rt3/en.js');
-    if (l !== 'en') { try { await loadScript(`js/rt/${l}.js`); await loadScript(`js/rt3/${l}.js`); } catch (e) { /* falls back to English */ } }
+    await loadScript('js/rt/en.js'); await loadScript('js/rt3/en.js'); await loadScript('js/rt5/en.js');
+    if (l !== 'en') { try { await loadScript(`js/rt/${l}.js`); await loadScript(`js/rt3/${l}.js`); await loadScript(`js/rt5/${l}.js`); } catch (e) { /* falls back to English */ } }
     await loadScript('js/rt4.js'); window.RT4.apply();
   }
   // Data needed only by some reports, loaded when first used
@@ -37,6 +37,20 @@
   async function ensureData(p) {
     if (PROD(p).baby) { await loadScript('js/nak-letters.js'); await loadScript('js/babynames-core.js'); await loadScript('js/babynames-data.js'); }
     if (PROD(p).two) await loadScript('js/match-why.js');
+    if (PROD(p).muh) await loadScript('js/muhurtham.js');
+  }
+  // Muhurtham Planner: a second person is optional (tick box); other two-person reports always need one
+  const needTwo = (p) => !!PROD(p).two || (!!PROD(p).opt2 && !!$('#r-two') && $('#r-two').checked);
+  // Good dates are worked out for the city where the events happen (sunrise and Rahu kalam move with the place)
+  function evPlace() {
+    const p = RV.readPlace && $('#r3-place') ? RV.readPlace('r3') : null;
+    return p || { name: current.inp.place.name, lat: current.inp.lat, lon: current.inp.lon, tz: current.inp.tz };
+  }
+  function planMuh(c) {
+    if (!c.evPlace) c.evPlace = evPlace();
+    const people = [c.f, c.f.couple && c.f.couple.other].filter(Boolean).map((g) => ({ star: g.star, moonRasi: g.moonRasi }));
+    c.f.muh = Muhurtham.plan(people, c.evPlace);
+    c.f.muh.placeName = c.evPlace.name;
   }
   const r = (k, vars) => {
     const S = (window.RT && (window.RT[lang()] || window.RT.en)) || {}, E = (window.RT && window.RT.en) || {};
@@ -94,7 +108,8 @@
     return { inp, gender: otherGender($('#r-gender').value), name: $('#r2-name').value.trim() };
   }
   function partnerBox() {
-    const box = $('#rep-partner'); if (box) box.hidden = !PROD(product).two;
+    const box = $('#rep-partner'); if (box) box.hidden = !needTwo(product);
+    const mb = $('#rep-muh'); if (mb) mb.hidden = !PROD(product).muh;
     const bn = $('#rep-baby-note'); if (bn) bn.hidden = !PROD(product).baby;
   }
   // A paid Full Life Pack also opens the three single reports it contains
@@ -104,6 +119,7 @@
     if (!current) return;
     await ensureText(lang());
     await ensureData(current.product);
+    if (PROD(current.product).muh && !current.f.muh) planMuh(current);
     const out = $('#rep-result');
     const unlocked = current.unlocked;
     const html = ReportText.render(current.f, current.meta, lang(), current.product, !unlocked);
@@ -128,8 +144,8 @@
   async function preview(e) {
     if (e) e.preventDefault();
     const inp = readForm(); if (!inp) return;
-    const p2 = PROD(product).two ? readPartner() : null;
-    if (PROD(product).two && !p2) return;
+    const p2 = needTwo(product) ? readPartner() : null;
+    if (needTwo(product) && !p2) return;
     const email = $('#r-email').value.trim();
     const gender = $('#r-gender').value;
     current = Object.assign(compute(inp, gender, $('#r-name').value.trim(), p2), { product, email, gender, unlocked: false });
@@ -184,7 +200,7 @@
   function unlock(v) {
     Object.assign(current, { unlocked: true, pid: v.payment_id, token: v.token, product: v.product, email: v.email || current.email });
     const list = (store.get('rv-reports') || []).filter((x) => x.pid !== v.payment_id);
-    list.unshift({ pid: v.payment_id, token: v.token, product: v.product, key: current.key, email: current.email, name: current.meta.name, date: current.inp.dateStr, place: current.meta.place, gender: current.gender, inp: current.inp, p2: current.p2 || null });
+    list.unshift({ pid: v.payment_id, token: v.token, product: v.product, key: current.key, email: current.email, name: current.meta.name, date: current.inp.dateStr, place: current.meta.place, gender: current.gender, inp: current.inp, p2: current.p2 || null, evPlace: current.evPlace || null });
     store.set('rv-reports', list.slice(0, 20));
     paint(); paintSaved();
   }
@@ -347,7 +363,7 @@
   }
   function openSaved(i) {
     const x = (store.get('rv-reports') || [])[i]; if (!x) return;
-    current = Object.assign(compute(Object.assign({}, x.inp, { place: { name: x.place } }), x.gender, x.name, x.p2 || null), { product: x.product, unlocked: true, pid: x.pid, token: x.token, email: x.email, gender: x.gender });
+    current = Object.assign(compute(Object.assign({}, x.inp, { place: { name: x.place } }), x.gender, x.name, x.p2 || null), { product: x.product, unlocked: true, pid: x.pid, token: x.token, email: x.email, gender: x.gender, evPlace: x.evPlace || null });
     paint().then(() => $('#rep-result').scrollIntoView({ block: 'start' }));
   }
 
@@ -357,7 +373,7 @@
     partnerBox();
     // Switching between one-person and two-person reports needs the form again
     if (current && !current.unlocked) {
-      if (!!PROD(p).two !== !!current.p2) { current = null; $('#rep-result').hidden = true; } else { current.product = p; paint(); }
+      if (needTwo(p) !== !!current.p2) { current = null; $('#rep-result').hidden = true; } else { current.product = p; paint(); }
     }
   }
 
@@ -368,6 +384,12 @@
     $('#rep-place').innerHTML = RV.placeField('r');
     RV.wirePlace('r');
     if ($('#rep-place2')) { $('#rep-place2').innerHTML = RV.placeField('r2'); RV.wirePlace('r2'); }
+    if ($('#rep-place3')) {
+      $('#rep-place3').innerHTML = RV.placeField('r3');
+      const lb = $('label[for="r3-place"]'); lb.removeAttribute('data-i18n'); lb.dataset.rt = 'muh_place_label';
+      RV.wirePlace('r3');
+    }
+    if ($('#r-two')) $('#r-two').addEventListener('change', () => pickProduct(product));
     const qp = new URLSearchParams(location.search).get('report');
     $$('.prod').forEach((el) => el.addEventListener('click', () => pickProduct(el.dataset.product)));
     pickProduct(ReportText.PRODUCTS[qp] ? qp : 'complete');
