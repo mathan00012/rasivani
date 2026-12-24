@@ -1,0 +1,121 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;800&family=Noto+Sans+Telugu:wght@500;800&family=Noto+Sans+Devanagari:wght@500;800&family=Noto+Sans:wght@500;800&display=block">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Pongal / Sankranti rasi palan Short (1080x1920, 29 s), drawn frame by frame: window.draw(t) after window.setup(S).
+// Beats: 0 pot boils over + hook, 2.2 date, 4.6 four lucky rasis (2.5 s each), 14.6 all 12 grid, 20.6 Pongal-day care, 24.8 end card, 28.3 loop.
+const c = document.getElementById('c'), x = c.getContext('2d'), W = 1080, H = 1920;
+let S, F;
+const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3));
+const pop = (k) => { k = Math.max(0, Math.min(1, k)); return k < 0.7 ? ease(k / 0.7) * 1.08 : 1.08 - 0.08 * ease((k - 0.7) / 0.3); };
+const SAFE_L = 70, SAFE_R = 930; // right-side buttons start ~940
+function wrap(t, maxW) { const words = t.split(' '), lines = []; let cur = ''; for (const w of words) { const n = cur ? cur + ' ' + w : w; if (x.measureText(n).width > maxW && cur) { lines.push(cur); cur = w; } else cur = n; } if (cur) lines.push(cur); return lines; }
+function text(t, cx, y, size, color, o = {}) {
+  x.font = `${o.w || 800} ${size}px ${F}, 'Noto Sans', sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top';
+  const lines = wrap(t, o.maxW || SAFE_R - SAFE_L), lh = size * (o.lh || 1.3);
+  lines.forEach((l, i) => { const yy = y + i * lh; if (o.stroke !== false) { x.lineJoin = 'round'; x.lineWidth = size * 0.16; x.strokeStyle = 'rgba(30,8,40,0.85)'; x.strokeText(l, cx, yy); } x.fillStyle = color; x.fillText(l, cx, yy); });
+  return lines.length * lh;
+}
+function stars(n, cx, y, size, k = 1) {
+  x.font = `800 ${size}px 'Noto Sans', sans-serif`; x.textBaseline = 'top'; x.textAlign = 'left';
+  const w = size * 1.05, x0 = cx - (w * 5) / 2;
+  for (let i = 0; i < 5; i++) { const on = i < n, a = Math.max(0, Math.min(1, k * 5 - i)); x.globalAlpha = a; x.fillStyle = on ? '#ffc93c' : 'rgba(255,255,255,0.28)'; x.fillText(on ? '★' : '☆', x0 + i * w, y); }
+  x.globalAlpha = 1;
+}
+// warm sunrise background with a slow kolam of dots and loops
+function bg(t, hue = 0) {
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `hsl(${280 + hue},55%,16%)`); g.addColorStop(0.55, `hsl(${330 + hue},60%,26%)`); g.addColorStop(1, `hsl(${25 + hue},85%,42%)`);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // sun rays turning slowly
+  x.save(); x.translate(W / 2, H * 0.86); x.rotate(t * 0.06); x.globalAlpha = 0.10; x.fillStyle = '#ffd36b';
+  for (let i = 0; i < 18; i++) { x.rotate(Math.PI / 9); x.beginPath(); x.moveTo(0, 0); x.lineTo(-60, -1500); x.lineTo(60, -1500); x.closePath(); x.fill(); }
+  x.restore(); x.globalAlpha = 1;
+  // kolam dots
+  x.fillStyle = 'rgba(255,255,255,0.10)';
+  for (let r = 0; r < 9; r++) for (let q = 0; q < 6; q++) { const px = 120 + q * 168 + (r % 2) * 84, py = 140 + r * 200 + Math.sin(t * 0.8 + q + r) * 4; x.beginPath(); x.arc(px, py, 5, 0, 7); x.fill(); }
+  x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = `800 40px 'Noto Sans', sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText('rasivani.com', W / 2, 80);
+}
+// clay pongal pot with sugarcane; foam rises and spills over from 0.3 s to 1.6 s
+function pot(cx, cy, s, t, boil) {
+  x.save(); x.translate(cx, cy); x.scale(s, s);
+  // sugarcane
+  for (const [dx, a] of [[-250, -0.18], [250, 0.18]]) { x.save(); x.translate(dx, 160); x.rotate(a); x.fillStyle = '#5f8f2e'; x.fillRect(-16, -560, 32, 600); x.fillStyle = '#3f6a1c'; for (let k = 0; k < 6; k++) x.fillRect(-18, -540 + k * 95, 36, 8); x.fillStyle = '#7bbf3a'; x.beginPath(); x.ellipse(0, -580, 40, 110, a * 2, 0, 7); x.fill(); x.restore(); }
+  // pot body
+  const g = x.createRadialGradient(-60, 40, 20, 0, 60, 260); g.addColorStop(0, '#e08a4a'); g.addColorStop(1, '#8a3d16');
+  x.fillStyle = g; x.beginPath(); x.ellipse(0, 80, 230, 200, 0, 0, 7); x.fill();
+  x.fillStyle = '#9b4a1d'; x.fillRect(-120, -150, 240, 70); x.beginPath(); x.ellipse(0, -150, 140, 30, 0, 0, 7); x.fill();
+  // turmeric leaves + thread
+  x.strokeStyle = '#ffd23f'; x.lineWidth = 10; x.beginPath(); x.ellipse(0, -95, 128, 16, 0, 0, Math.PI); x.stroke();
+  x.fillStyle = '#3f8f3a'; for (const a of [-0.5, 0.2, 0.7]) { x.save(); x.translate(Math.sin(a) * 120, -95); x.rotate(a); x.beginPath(); x.ellipse(0, -40, 26, 70, 0, 0, 7); x.fill(); x.restore(); }
+  // kolam-white band
+  x.strokeStyle = 'rgba(255,255,255,0.8)'; x.lineWidth = 6; for (let k = -3; k <= 3; k++) { x.beginPath(); x.arc(k * 55, 90, 16, 0, 7); x.stroke(); }
+  // foam
+  const f = boil;
+  if (f > 0) {
+    x.fillStyle = '#fffaf0';
+    for (let k = 0; k < 9; k++) { const a = (k / 8) * Math.PI, r = 40 + 30 * Math.sin(t * 9 + k); x.beginPath(); x.arc(Math.cos(a) * 120, -160 - Math.sin(a) * 50 * f - f * 40, r * Math.min(1, f * 1.5), 0, 7); x.fill(); }
+    if (f > 0.6) { const sp = (f - 0.6) / 0.4; for (const sgn of [-1, 1]) { x.beginPath(); x.moveTo(sgn * 120, -170); x.quadraticCurveTo(sgn * 180, -120, sgn * 175, -150 + 220 * sp); x.lineTo(sgn * 140, -150 + 220 * sp); x.quadraticCurveTo(sgn * 150, -120, sgn * 100, -160); x.fill(); x.beginPath(); x.arc(sgn * 158, -150 + 220 * sp, 22, 0, 7); x.fill(); } }
+  }
+  x.restore();
+}
+function card(y, h, alpha = 1) { x.globalAlpha = alpha; x.fillStyle = 'rgba(25,6,35,0.62)'; x.beginPath(); x.roundRect(SAFE_L, y, SAFE_R - SAFE_L, h, 40); x.fill(); x.strokeStyle = 'rgba(255,201,60,0.7)'; x.lineWidth = 4; x.stroke(); x.globalAlpha = 1; }
+
+window.setup = async (s) => { S = s; F = s.font; await document.fonts.load(`800 60px ${F}`); await document.fonts.load(`500 60px ${F}`); await document.fonts.load(`800 60px 'Noto Sans'`); await document.fonts.ready; return true; };
+window.draw = (t) => {
+  const L = S.txt;
+  if (t < 2.2) { // hook
+    bg(t); const boil = ease((t - 0.25) / 1.3), z = 1 + t * 0.05;
+    pot(W / 2, 1330, 1.15 * z, t, boil);
+    const k = pop((t - 0.05) / 0.45);
+    x.save(); x.translate(W / 2, 300); x.scale(k, k); text(L.hook1, 0, -40, 140, '#ffc93c'); x.restore();
+    if (t > 0.9) text(L.hook2, W / 2, 660, 72, '#ffffff', { lh: 1.25 });
+  } else if (t < 4.6) { // date
+    const u = t - 2.2; bg(t, 6); pot(W / 2, 1500, 0.7, t, 1);
+    card(330, 720, ease(u / 0.3));
+    const k = pop(u / 0.4); x.save(); x.translate(W / 2, 400); x.scale(k, k); text(L.festname, 0, 0, 84, '#ffc93c'); x.restore();
+    if (u > 0.25) text(L.date, W / 2, 540, 92, '#ffffff', { lh: 1.2 });
+    if (u > 0.8) text(L.sank, W / 2, 800, 54, '#ffe9b0', { w: 500 });
+  } else if (t < 14.6) { // four lucky rasis
+    const i = Math.floor((t - 4.6) / 2.5), u = (t - 4.6) - i * 2.5, r = S.best[i];
+    bg(t, 10 + i * 4);
+    text(L.lucky_h, W / 2, 230, 64, '#ffe9b0');
+    x.globalAlpha = 0.16; x.font = `800 820px 'Noto Sans Symbols 2', 'Noto Sans Symbols', 'Segoe UI Symbol', sans-serif`; x.fillStyle = '#ffc93c'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(S.glyph[r.r] + '\uFE0E', W / 2, 1000); x.globalAlpha = 1;
+    const k = pop(u / 0.35);
+    x.save(); x.translate(W / 2, 470); x.scale(k, k); text(`#${i + 1}`, 0, 0, 90, '#ffc93c'); x.restore();
+    x.save(); x.translate(W / 2, 600); x.scale(k, k); text(r.name, 0, 0, 150, '#ffffff'); x.restore();
+    stars(r.score, W / 2, 860, 96, ease((u - 0.3) / 0.5));
+    if (u > 0.7) { card(1040, 340, ease((u - 0.7) / 0.25)); text(r.why1, W / 2, 1080, 58, '#ffc93c'); text(r.why2, W / 2, 1180, 70, '#ffffff'); }
+  } else if (t < 20.6) { // all 12
+    const u = t - 14.6; bg(t, 20);
+    text(L.grid_h, W / 2, 190, 56, '#ffe9b0');
+    const cw = (SAFE_R - SAFE_L - 30) / 2, ch = 165;
+    S.all.forEach((r, j) => {
+      const col = j % 2, row = Math.floor(j / 2), a = ease((u - j * 0.12) / 0.3);
+      const px = SAFE_L + col * (cw + 30), py = 360 + row * (ch + 18);
+      x.globalAlpha = a; x.fillStyle = r.score >= 4 ? 'rgba(255,201,60,0.28)' : 'rgba(25,6,35,0.6)'; x.beginPath(); x.roundRect(px, py, cw, ch, 28); x.fill(); x.globalAlpha = 1;
+      if (a > 0) { x.globalAlpha = a; text(r.name, px + cw / 2, py + 16, 54, '#ffffff', { maxW: cw - 20 }); stars(r.score, px + cw / 2, py + 96, 50); x.globalAlpha = 1; }
+    });
+    if (u > 2.2) text(L.grid_sub, W / 2, 1480, 50, '#ffc93c');
+  } else if (t < 24.8) { // Pongal-day care
+    const u = t - 20.6; bg(t, -10);
+    pot(W / 2, 1600, 0.5, t, 1);
+    const k = pop(u / 0.35); x.save(); x.translate(W / 2, 180); x.scale(k, k); text(L.care_h, 0, 0, 80, '#ff8a6b'); x.restore();
+    if (u > 0.5) { card(450, 300, ease((u - 0.5) / 0.25)); text(L.chandra_l, W / 2, 480, 54, '#ffe9b0', { w: 500 }); text(S.chandra, W / 2, 570, 92, '#ffffff'); }
+    if (u > 1.7) { card(800, 420, ease((u - 1.7) / 0.25)); text(L.rahu_l, W / 2, 830, 48, '#ffe9b0', { w: 500 }); text(S.rahu, W / 2, 990, 92, '#ffffff'); text(L.city, W / 2, 1120, 44, '#ffe9b0', { w: 500 }); }
+  } else if (t < 28.3) { // end card
+    const u = t - 24.8; bg(t, 4);
+    const k = pop(u / 0.35); x.save(); x.translate(W / 2, 200); x.scale(k, k); text(L.comment, 0, 0, 74, '#ffc93c'); x.restore();
+    text('rasivani.com', W / 2, 600, 110, '#ffffff');
+    text(L.free, W / 2, 790, 56, '#ffe9b0', { w: 500 });
+    L.tools.forEach((tl, j) => { const a = ease((u - 0.3 - j * 0.15) / 0.3); x.globalAlpha = a; x.fillStyle = 'rgba(255,201,60,0.25)'; x.beginPath(); x.roundRect(SAFE_L + 60, 900 + j * 125, SAFE_R - SAFE_L - 120, 100, 50); x.fill(); x.globalAlpha = 1; if (a > 0) { x.globalAlpha = a; text(tl, W / 2, 918 + j * 125, 56, '#ffffff', { stroke: false }); x.globalAlpha = 1; } });
+    text(L.note, W / 2, 1460, 38, 'rgba(255,255,255,0.75)', { w: 500, stroke: false });
+  } else { // back to the pot (loops into the hook)
+    const u = (t - 28.3) / 0.7; bg(t); pot(W / 2, 1330, 1.15, t, Math.max(0, 1 - u * 1.2));
+    x.globalAlpha = 1 - ease(u); text(L.hook1, W / 2, 260, 140, '#ffc93c'); x.globalAlpha = 1;
+  }
+  return c.toDataURL('image/jpeg', 0.9);
+};
+</script></body></html>
