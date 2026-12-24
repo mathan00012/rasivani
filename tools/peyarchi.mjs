@@ -13,6 +13,9 @@ import { yearSky, YEAR_TXT, YEAR_LANGS, RASI_SLUG, yearPage } from './year.mjs';
 const { I18N } = globalThis;
 const P_TXT = {};
 for (const l of YEAR_LANGS) P_TXT[l] = (await import(`../content/peyarchi/${l}.mjs`)).default;
+const AREA_TXT = (await import('../content/peyarchi/areas.mjs')).default;
+const TA_EN = (await import('../content/pages/ta.mjs')).default.ui.rasi_en; // English spellings Tamil searchers type
+const { Astro: A } = globalThis;
 
 // Which sign change each page is about: the planet's first move of the year into a new sign going forward.
 export const PEYARCHI = [
@@ -50,6 +53,31 @@ export function peyarchiDates(p) {
   return out;
 }
 
+// The planet's nakshatra journey while it is in the new sign: [{ star, from, to }] (daily at noon IST, until it moves on to the next sign)
+const segCache = new Map();
+function starSegments(p, d) {
+  if (segCache.has(p.key)) return segCache.get(p.key);
+  const segs = [], DAY = 86400000, start = Date.parse(d.date + 'T00:00:00Z');
+  for (let i = 0; i < 1100; i++) {
+    const iso = new Date(start + i * DAY).toISOString().slice(0, 10), [y, m, dd] = iso.split('-').map(Number);
+    const pl = A.computeChart({ y, m, d: dd, hh: 12, mm: 0, tz: 5.5, lat: 20, lon: 78 }).planets.find((x) => x.key === p.planet);
+    if (pl.rasi === (p.to + 1) % 12) break;
+    const last = segs[segs.length - 1];
+    if (pl.rasi !== p.to) { if (last) last.open = false; continue; }
+    if (last && last.open && last.star === pl.nak.index) last.to = iso;
+    else segs.push({ star: pl.nak.index, from: iso, to: iso, open: true });
+  }
+  segCache.set(p.key, segs);
+  return segs;
+}
+// birth stars (with padas) that make up a Moon sign
+function rasiStars(r) {
+  const out = [];
+  for (let q = 9 * r; q < 9 * r + 9; q++) { const star = Math.floor(q / 4), last = out[out.length - 1]; if (last && last.star === star) last.padas.push((q % 4) + 1); else out.push({ star, padas: [(q % 4) + 1] }); }
+  return out;
+}
+const GOOD_TARA = [1, 3, 5, 7, 8];
+
 const base = (p) => `${p.key}-peyarchi-${p.year}`;
 const hubPath = (p, lang) => `${base(p)}/${lang}/`;
 const rasiPath = (p, lang, r) => `${base(p)}/${lang}/${RASI_SLUG[r]}/`;
@@ -81,12 +109,20 @@ function keyDateLines(p, lang, d) {
 function rasiPage(p, lang, d, r) {
   const U = P_TXT[lang], Y = YEAR_TXT[lang], T = I18N.TERMS[lang];
   const name = T.rasi[r], v = vars(p, lang, d), x = rasiInfo(p, lang, d, r);
-  const o = { ...v, rasi: name, hb: Y.ord[x.hb - 1], ha: Y.ord[x.ha - 1] };
+  const o = { ...v, rasi: name, rasi_en: TA_EN[r], hb: Y.ord[x.hb - 1], ha: Y.ord[x.ha - 1] };
   const file = `${rasiPath(p, lang, r)}index.html`, url = `${SITE.url}/${rasiPath(p, lang, r)}`;
   const title = fill(U.title, o), h1 = fill(U.h1, o), description = fill(U.desc, o);
   const remedy = `${Y.remedy[p.planet]} ${Y.remedy.all}`;
   const faq = U.faq.map(([q, a]) => [fill(q, o), fill(a, { ...o, verdict: U.verdict[x.v], after: x.after, remedy })]);
   const block = (h, inner) => `<section class="block"><h2 class="h3">${esc(h)}</h2>${inner}</section>`;
+  const X = AREA_TXT[lang], xo = { ...o, planet: v.planet };
+  const areasBlock = block(fill(X.areas_h, xo), `<div class="table-wrap"><table><tbody>${X.areas[p.planet][x.ha - 1].map((t, i) => `<tr><th scope="row">${esc(X.area[i])}</th><td>${esc(t)}</td></tr>`).join('')}</tbody></table></div>`);
+  const myStars = rasiStars(r), segs = starSegments(p, d);
+  const taraCell = (birth, star) => { const t = ((star - birth + 27) % 27) % 9, ok = GOOD_TARA.includes(t); return `<td class="${ok ? 'tara-good' : 'tara-bad'}">${esc(X.taras[t])}<br><small>${ok ? '✓ ' + esc(X.tara_good) : '! ' + esc(X.tara_bad)}</small></td>`; };
+  const starNames = myStars.map((n) => T.nak[n.star]).join(', ');
+  const taraBlock = segs.length ? block(fill(X.tara_h, { ...xo, stars: starNames }), `<p>${esc(fill(X.tara_intro, xo))}</p>
+<div class="table-wrap"><table class="tara-table"><thead><tr><th scope="col">${esc(fill(X.tara_col, xo))}</th>${myStars.map((n) => `<th scope="col">${esc(T.nak[n.star])}</th>`).join('')}</tr></thead><tbody>${segs.map((g) => `<tr><th scope="row">${esc(T.nak[g.star])}<br><small>${esc(fill(X.period, { from: dateText(lang, g.from), to: dateText(lang, g.to) }))}</small></th>${myStars.map((n) => taraCell(n.star, g.star)).join('')}</tr>`).join('')}</tbody></table></div>
+<p class="muted"><small>${esc(fill(X.tara_note, xo))}</small></p>`) : '';
   const others = RASI_SLUG.map((_, i) => (i === r ? '' : `<li><a href="${rasiPath(p, lang, i)}">${esc(T.rasi[i])}</a></li>`)).join('');
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${hubPath(p, lang)}">${esc(fill(U.hub_h1, v))}</a> › <span>${esc(name)}</span></nav>
 <section class="hero" style="grid-template-columns:1fr"><div>
@@ -96,6 +132,8 @@ function rasiPage(p, lang, d, r) {
 ${block(fill(U.verdict_h, o), `<p><strong>${esc(U.verdict[x.v])}</strong> <span class="stars" aria-label="${x.sa}/5">${stars(x.sa)}</span>${x.status ? ` · ${esc(x.status)}` : ''}</p><p>${esc(x.trend)}</p>`)}
 ${block(fill(U.after_h, { ...o, n: o.ha }), `<p>${esc(x.after)}</p>`)}
 ${block(fill(U.before_h, { ...o, n: o.hb }), `<p>${esc(x.before)}</p>`)}
+${areasBlock}
+${taraBlock}
 <div class="ad-slot" data-ad="peyarchi-mid"></div>
 ${block(U.dates_h, `<ul>${keyDateLines(p, lang, d).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${p.planet === 'saturn' ? `<p class="muted"><small>${esc(Y.sani_note)}</small></p>` : ''}`)}
 ${block(U.remedy_h, `<ul><li>${esc(Y.remedy[p.planet])}</li><li>${esc(Y.remedy.all)}</li></ul>`)}

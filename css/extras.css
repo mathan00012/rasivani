@@ -98,3 +98,6 @@ html:not([data-script="en"]):not([data-script="hi"]):not([data-script="mr"]) .pr
 .prose .crumbs a { color: var(--kumkum); }
 .cal-today td { overflow-wrap: anywhere; }
 @media (max-width: 520px) { .cal-today, .cal-today tbody, .cal-today tr { display: block; } .cal-today th, .cal-today td { display: block; width: auto; border: 0; padding: 4px 12px; } .cal-today tr { border-bottom: 1px solid var(--line, #eee); padding: 6px 0; } .cal-today td { padding-top: 0; } }
+
+main > .crumbs { color: var(--muted); font-size: 14px; margin: 14px 0 8px; }
+main > .crumbs a { color: var(--kumkum); text-decoration: underline; text-underline-offset: 2px; }
