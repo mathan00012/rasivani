@@ -68,7 +68,18 @@ window.draw = async (s) => {
   } else if (s.kind === 'meters') {
     y += 20 * U; y = text(s.title, cx, y, 80 * U, '#ffffff'); y += 40 * U;
     const bw = W * (land ? 0.5 : 0.78), x0 = cx - bw / 2;
-    for (const [label, v] of s.items) {
+    if (land) { // one row per area (label | bar | stars) so all five fit above the footer
+      const rw = W * 0.72, r0 = cx - rw / 2;
+      x.font = `700 ${48 * U}px ${F}, sans-serif`; const lw = Math.max(...s.items.map(([l]) => x.measureText(l).width));
+      const b0 = r0 + lw + 50 * U, bl = r0 + rw - 300 * U - b0;
+      for (const [label, v] of s.items) {
+        x.font = `700 ${48 * U}px ${F}, sans-serif`; x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(label, r0, y + 30 * U);
+        x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(b0, y + 21 * U, bl, 18 * U); x.fillStyle = '#f5b82e'; x.fillRect(b0, y + 21 * U, bl * v / 5, 18 * U);
+        x.font = `700 ${46 * U}px sans-serif`; x.textAlign = 'right'; x.fillText('★'.repeat(v) + '☆'.repeat(5 - v), r0 + rw, y + 30 * U);
+        y += 100 * U;
+      }
+      x.textBaseline = 'top';
+    } else for (const [label, v] of s.items) {
       x.font = `700 ${48 * U}px ${F}, sans-serif`; x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText(label, x0, y);
       y += 66 * U; const barW = bw * 0.6;
       x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(x0, y + 10 * U, barW, 18 * U); x.fillStyle = '#f5b82e'; x.fillRect(x0, y + 10 * U, barW * v / 5, 18 * U);

@@ -1,7 +1,8 @@
 // Makes the 2027 rasi palan Shorts (12 per language) and one long video per language, with no voiceover:
 // text slides drawn on canvas + slow zoom + soft original music (music.py). Needs Node, Playwright, ffmpeg, Python + numpy.
+// Music: Maddy's rule is YouTube Audio Library tracks, not music.py, so set MUSIC_LONG / MUSIC_SHORT to a bed made by audiolib-bed.sh.
 // Run from the site folder: python tools/video/music.py tools/video/music-short.wav 36 && python tools/video/music.py tools/video/music-long.wav 720
-//                          node tools/video/make-year-videos.mjs <outDir> ta,te [shorts|long]
+//                          node tools/video/make-year-videos.mjs <outDir> ta,te,hi,en [shorts|long]
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -27,7 +28,9 @@ const V = {
     cta: 'முழு 2027 ராசி பலன் இலவசம்', cta_sub: 'மாதவாரி பலன், பரிகாரம், ஏழரைச் சனி', comment: 'உங்கள் ராசியை கமெண்டில் சொல்லுங்கள்',
     note: 'சந்திர ராசி அடிப்படையிலான பொதுப் பலன் (பாரம்பரிய நம்பிக்கை)',
     long_title: '2027 ராசி பலன்', long_sub: '12 ராசிகளுக்கும் முழு ஆண்டு பலன்', events: '2027 முக்கிய கிரகப் பெயர்ச்சிகள்', next: 'அடுத்தது',
-    tags: ['2027 ராசி பலன்', 'புத்தாண்டு ராசி பலன் 2027', 'சனி பெயர்ச்சி 2027', 'குரு பெயர்ச்சி 2027', 'rasi palan 2027', 'ராசி பலன்', 'RasiVani']
+    tags: ['2027 ராசி பலன்', 'புத்தாண்டு ராசி பலன் 2027', 'சனி பெயர்ச்சி 2027', 'குரு பெயர்ச்சி 2027', 'rasi palan 2027', 'ராசி பலன்', 'RasiVani'],
+    short_title: (n, sat) => `${n} ராசி பலன் 2027 | ${sat} பலன் #shorts`, full: 'முழு பலன் (இலவசம்)', hub_full: 'உங்கள் ராசிக்கு முழு பலன் (இலவசம்)', hash: 'ராசிபலன்',
+    long_name: '2027 ராசி பலன்: 12 ராசிகளுக்கும் சனி பெயர்ச்சி, குரு பெயர்ச்சி பலன் | மாதவாரி பலன்'
   },
   te: {
     font: "'Noto Sans Telugu', 'Nirmala UI'", sub: '2027 మీకు ఎలా ఉంటుంది?', overall: 'మొత్తం రేటింగ్', sat: 'శని గోచారం 2027', jup: 'గురు గోచారం 2027',
@@ -35,7 +38,29 @@ const V = {
     cta: 'పూర్తి 2027 రాశి ఫలాలు ఉచితం', cta_sub: 'నెలవారీ ఫలాలు, పరిహారాలు, ఏలినాటి శని', comment: 'మీ రాశిని కామెంట్‌లో చెప్పండి',
     note: 'చంద్ర రాశి ఆధారిత సాధారణ ఫలం (సంప్రదాయ నమ్మకం)',
     long_title: '2027 రాశి ఫలాలు', long_sub: '12 రాశులకూ పూర్తి వార్షిక ఫలాలు', events: '2027 ముఖ్య గ్రహ గోచారాలు', next: 'తరువాత',
-    tags: ['2027 రాశి ఫలాలు', 'rasi phalalu 2027', 'శని గోచారం 2027', 'గురు గోచారం 2027', 'ఉగాది రాశి ఫలాలు', 'రాశి ఫలాలు', 'RasiVani']
+    tags: ['2027 రాశి ఫలాలు', 'rasi phalalu 2027', 'శని గోచారం 2027', 'గురు గోచారం 2027', 'ఉగాది రాశి ఫలాలు', 'రాశి ఫలాలు', 'RasiVani'],
+    short_title: (n, sat) => `${n} రాశి ఫలాలు 2027 | ${sat} ఫలం #shorts`, full: 'పూర్తి ఫలాలు (ఉచితం)', hub_full: 'మీ రాశికి పూర్తి ఫలాలు (ఉచితం)', hash: 'రాశిఫలాలు',
+    long_name: '2027 రాశి ఫలాలు: 12 రాశులకు శని, గురు గోచార ఫలం | నెలవారీ ఫలాలు'
+  },
+  hi: {
+    font: "'Noto Sans Devanagari', 'Nirmala UI'", sub: '2027 आपके लिए कैसा रहेगा?', overall: 'कुल रेटिंग', sat: 'शनि गोचर 2027', jup: 'गुरु गोचर 2027',
+    months: '2027 के महीने', best: 'शुभ महीने', careful: 'सावधानी वाले महीने', glance: 'एक नज़र में 2027',
+    cta: 'पूरा 2027 राशिफल मुफ़्त', cta_sub: 'मासिक फल, उपाय, साढ़ेसाती', comment: 'अपनी राशि कमेंट में बताएं',
+    note: 'चंद्र राशि पर आधारित सामान्य फल (पारंपरिक मान्यता)',
+    long_title: 'राशिफल 2027', long_sub: 'सभी 12 राशियों का वार्षिक राशिफल', events: '2027 के मुख्य ग्रह गोचर', next: 'आगे',
+    tags: ['राशिफल 2027', 'varshik rashifal 2027', 'शनि गोचर 2027', 'गुरु गोचर 2027', 'साढ़ेसाती 2027', 'RasiVani'],
+    short_title: (n, sat) => `${n} राशिफल 2027 | ${sat} फल #shorts`, full: 'पूरा राशिफल (मुफ़्त)', hub_full: 'अपनी राशि का पूरा फल (मुफ़्त)', hash: 'राशिफल',
+    long_name: 'राशिफल 2027: सभी 12 राशियों का वार्षिक राशिफल | शनि, गुरु गोचर और मासिक फल'
+  },
+  en: {
+    font: "'Noto Sans', 'Inter'", sub: 'How will 2027 be for you?', overall: 'Overall rating', sat: 'Saturn transit 2027', jup: 'Jupiter transit 2027',
+    months: '2027 months', best: 'Best months', careful: 'Careful months', glance: '2027 at a glance',
+    cta: 'Full 2027 horoscope, free', cta_sub: 'Month by month, remedies, Sade Sati', comment: 'Tell us your rasi in the comments',
+    note: 'General reading by Moon sign (rasi), a traditional belief',
+    long_title: 'Rasi Palan 2027', long_sub: 'Yearly horoscope for all 12 Moon signs', events: 'Big planet changes of 2027', next: 'Next',
+    tags: ['2027 horoscope', 'yearly horoscope 2027', 'rasi palan 2027 english', 'saturn transit 2027', 'jupiter transit 2027', 'vedic astrology', 'RasiVani'],
+    short_title: (n, sat) => `${n} Horoscope 2027 | ${sat} #shorts`, full: 'Full reading (free)', hub_full: 'Full 2027 reading for your rasi (free)', hash: 'Horoscope2027',
+    long_name: '2027 Horoscope for All 12 Moon Signs | Saturn & Jupiter Transit, Month by Month (Vedic)'
   }
 };
 
@@ -109,10 +134,10 @@ for (const lang of LANGS) {
       const png = join(dir, 'work', `s${i}.png`); await render({ ...slides[i], w: 1080, h: 1920, font: v.font }, png);
       const mp4 = join(dir, 'work', `s${i}.mp4`); clip(png, mp4, i === 0 ? 4 : 5, 1080, 1920); clips.push(mp4);
     }
-    join_(clips, join(HERE, 'music-short.wav'), join(dir, `${SLUG[r]}-2027-${lang}.mp4`), join(dir, 'work'));
+    join_(clips, process.env.MUSIC_SHORT || join(HERE, 'music-short.wav'), join(dir, `${SLUG[r]}-2027-${lang}.mp4`), join(dir, 'work'));
     const name = t.rasi[r];
-    writeFileSync(join(dir, 'title.txt'), `${name} ${lang === 'ta' ? 'ராசி பலன் 2027' : 'రాశి ఫలాలు 2027'} | ${v.sat.replace(' 2027', '')} ${lang === 'ta' ? 'பலன்' : 'ఫలం'} #shorts`);
-    writeFileSync(join(dir, 'description.txt'), `${fill2(U.lede, { rasi: name })}\n\n${lang === 'ta' ? 'முழு பலன் (இலவசம்)' : 'పూర్తి ఫలాలు (ఉచితం)'}: https://rasivani.com/rasi-palan-2027/${lang}/${SLUG[r]}/\n\n${U.science}\n\n#${name.replace(/\s/g, '')} #2027 #${lang === 'ta' ? 'ராசிபலன்' : 'రాశిఫలాలు'} #shorts`);
+    writeFileSync(join(dir, 'title.txt'), v.short_title(name, v.sat.replace(' 2027', '')));
+    writeFileSync(join(dir, 'description.txt'), `${fill2(U.lede, { rasi: name })}\n\n${v.full}: https://rasivani.com/rasi-palan-2027/${lang}/${SLUG[r]}/\n\n${U.science}\n\n#${noParen(name).replace(/\s/g, '')} #2027 #${v.hash} #shorts`);
     writeFileSync(join(dir, 'tags.txt'), [...v.tags, `${name} 2027`].join(', '));
     console.log(lang, 'short', SLUG[r]);
   }
@@ -135,10 +160,10 @@ for (const lang of LANGS) {
       const png = join(dir, 'work', `s${String(i).padStart(2, '0')}.png`); await render({ ...specs[i][0], w: 1920, h: 1080, font: v.font }, png);
       const mp4 = png.replace(/\.png$/, '.mp4'); clip(png, mp4, specs[i][1], 1920, 1080); clips.push(mp4);
     }
-    const dur = join_(clips, join(HERE, 'music-long.wav'), join(dir, `rasi-palan-2027-${lang}-all-12.mp4`), join(dir, 'work'));
+    const dur = join_(clips, process.env.MUSIC_LONG || join(HERE, 'music-long.wav'), join(dir, `rasi-palan-2027-${lang}-all-12.mp4`), join(dir, 'work'));
     const ts = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-    writeFileSync(join(dir, 'title.txt'), lang === 'ta' ? '2027 ராசி பலன்: 12 ராசிகளுக்கும் சனி பெயர்ச்சி, குரு பெயர்ச்சி பலன் | மாதவாரி பலன்' : '2027 రాశి ఫలాలు: 12 రాశులకు శని, గురు గోచార ఫలం | నెలవారీ ఫలాలు');
-    writeFileSync(join(dir, 'description.txt'), `${U.hub_lede}\n\n0:00 ${v.long_title}\n${chapters.map(([s, n]) => `${ts(s)} ${n}`).join('\n')}\n\n${lang === 'ta' ? 'உங்கள் ராசிக்கு முழு பலன் (இலவசம்)' : 'మీ రాశికి పూర్తి ఫలాలు (ఉచితం)'}: https://rasivani.com/rasi-palan-2027/${lang}/\n\n${U.sani_note}\n${U.science}`);
+    writeFileSync(join(dir, 'title.txt'), v.long_name);
+    writeFileSync(join(dir, 'description.txt'), `${U.hub_lede}\n\n0:00 ${v.long_title}\n${chapters.map(([s, n]) => `${ts(s)} ${n}`).join('\n')}\n\n${v.hub_full}: https://rasivani.com/rasi-palan-2027/${lang}/\n\n${U.sani_note}\n${U.science}`);
     writeFileSync(join(dir, 'tags.txt'), v.tags.join(', '));
     console.log(lang, 'long', Math.round(dur), 's');
   }
