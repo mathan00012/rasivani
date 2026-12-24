@@ -808,3 +808,7 @@ main > .crumbs a { color: var(--kumkum); text-decoration: underline; text-underl
 .tara-table td { text-align: center; font-size: 14px; }
 .tara-table td.tara-good { color: var(--teal); }
 .tara-table td.tara-bad { color: var(--kumkum); }
+/* Footer: popular pages (rasi, nakshatra, festivals, 2027) */
+.foot-popular { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; font-size: 14px; }
+.foot-popular p { width: 100%; margin: 0 0 2px; font-weight: 600; color: var(--on-night); }
+.foot-popular a { color: var(--on-night-muted); }
