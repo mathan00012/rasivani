@@ -60,6 +60,25 @@ const ICON = {
   lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>`
 };
 
+// Footer links to the pages that win Google searches (rasi + nakshatra pages, festivals, 2027 yearly and
+// peyarchi pages), so every page in a language passes them a link. Added 23-24 Dec 2026 after the Search
+// Console review: the rasi pages had about 18 internal links each, the festival pages about 5.
+const POP_RASI = ['mesha', 'vrishabha', 'mithuna', 'karka', 'simha', 'kanya', 'tula', 'vrischika', 'dhanu', 'makara', 'kumbha', 'meena'];
+const POP_TXT = {
+  ta: { h: 'பிரபலமான பக்கங்கள்', rasi: 'ராசி நட்சத்திரங்கள்', naks: '27 நட்சத்திரங்கள்', fest: 'விழாக்கள், அமாவாசை, பௌர்ணமி', year: '2027 ராசி பலன்', guru: 'குரு பெயர்ச்சி 2027', sani: 'சனிப் பெயர்ச்சி 2027' },
+  hi: { h: 'लोकप्रिय पेज', rasi: 'राशि और नक्षत्र', naks: '27 नक्षत्र', year: 'राशिफल 2027', guru: 'गुरु गोचर 2027', sani: 'शनि गोचर 2027' },
+  te: { h: 'ప్రముఖ పేజీలు', fest: 'పండుగలు, అమావాస్య, పౌర్ణమి', year: 'రాశి ఫలాలు 2027', guru: 'గురు గోచారం 2027', sani: 'శని గోచారం 2027' },
+  en: { h: 'Popular pages', year: 'Rasi Palan 2027', guru: 'Guru Peyarchi 2027', sani: 'Sani Peyarchi 2027' }
+};
+function popularLinks(lang, taken = '') {
+  const P = POP_TXT[lang]; if (!P) return '';
+  const T = I18N.TERMS[lang], links = [];
+  if (P.rasi) links.push(...POP_RASI.map((slug, r) => [`rasi/${lang}/${slug}/`, `${T.rasi[r]}`]), [`nakshatra/${lang}/`, P.naks]);
+  if (P.fest) links.push([`festivals/${lang}/`, P.fest]);
+  links.push([`rasi-palan-2027/${lang}/`, P.year], [`guru-peyarchi-2027/${lang}/`, P.guru], [`sani-peyarchi-2027/${lang}/`, P.sani]);
+  return `<nav class="foot-popular" aria-label="${escAttr(P.h)}"><p>${escText(P.h)}${P.rasi ? ` · ${escText(P.rasi)}` : ''}</p>${links.filter(([h]) => !taken.includes(`href="${h}"`)).map(([h, t]) => `<a href="${h}">${escText(t)}</a>`).join('')}</nav>`;
+}
+
 const navText = (lang, key) => (I18N.UI[lang] && I18N.UI[lang][key]) || I18N.UI.en[key] || '';
 // A row of links to every part of the site, in the page's language. Posts and the guide list show it, so a visitor
 // who arrives from a video can reach the chart, porutham, panchangam, rasi palan and the rest in one tap.
@@ -126,6 +145,7 @@ ${body}
 <footer class="site-foot"><div class="wrap">
   <p class="disclaimer" data-i18n="disclaimer"></p>
   <nav class="foot-social" aria-label="RasiVani on social media">${Object.entries({ YouTube: SITE.youtubeByLang[lang] || SITE.social.youtube, Instagram: SITE.social.instagram, Facebook: SITE.social.facebook, X: SITE.social.x, ShareChat: SITE.social.sharechat }).filter(([, u]) => u).map(([n, u]) => `<a href="${u}" rel="me noopener" target="_blank">${n}</a>`).join('')}</nav>
+  ${popularLinks(lang, (EXTRA[lang] || []).map(([href]) => `href="${href}"`).join('') + EXTRAS.footLinks(lang) + FUN.footLinks(lang) + BABY.footLinks(lang))}
   <nav class="foot-langs" aria-label="Languages">${langLinks}</nav>
   <div class="foot-links">${BLOG_LABEL[lang] ? `<a href="blog/${lang}/">${escText(BLOG_LABEL[lang])}</a>` : ''}${(EXTRA[lang] || []).map(([href, label]) => `<a href="${href}">${escText(label)}</a>`).join('')}${EXTRAS.footLinks(lang)}${FUN.footLinks(lang)}${BABY.footLinks(lang)}<a href="about" data-keep-lang data-i18n="about"></a><a href="privacy" data-keep-lang data-i18n="privacy"></a><a href="contact" data-keep-lang data-i18n="contact"></a><a href="terms" data-keep-lang data-paid>Terms</a><a href="refund" data-keep-lang data-paid>Refunds</a><span>© ${SITE.updated.slice(0, 4)} ${SITE.name}</span></div>
 </div></footer>
