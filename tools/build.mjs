@@ -12,7 +12,7 @@ export const SITE = {
   email: 'hello@rasivani.com',
   seller: 'RasiVani (a unit of Krishna WB &amp; Digi House)',                    // business name shown on Contact/Terms/Refund pages (Razorpay and Indian e-commerce rules need it)
   address: 'Ambur, Tamil Nadu 635808, India',          // a real inbox you read (AdSense and Play Store require contact info)
-  adsenseClient: '',                    // e.g. 'ca-pub-1234567890123456' once AdSense approves you
+  adsenseClient: '',                    // e.g. 'ca-pub-1234567890123456': paste it right after AdSense sign-up, before "Request review" (adds the meta tag, ad script and ads.txt line)
   updated: '2026-12-07',
   // YouTube channel per language: paste each new channel's address here; a language left empty uses the main channel.
   youtubeByLang: { ta: 'https://www.youtube.com/@rasivani.official', te: '', en: '', hi: 'https://www.youtube.com/@RasiVani-hindi' },
@@ -32,9 +32,14 @@ const EXTRAS = await import('./extras.mjs');
 const FUN = await import('./fun.mjs');
 const MYSTAR = await import('./mystar.mjs');
 const BABY = await import('./babynames.mjs');
+// Written guide under each free tool (content/tool-guides/<lang>.mjs). AdSense and Google treat a tool page with only a
+// form as thin, so each one explains what it calculates, how to read it, and links the matching blog guides.
+const GUIDES = {};
+for (const l of ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'mr', 'bn', 'gu', 'or']) GUIDES[l] = (await import(`../content/tool-guides/${l}.mjs`)).default;
 // Footer label for the guides (blog); the articles themselves are built by tools/blog.mjs
 const BLOG_LABEL = {};
-for (const l of I18N.LANGS.map((x) => x.code)) { try { BLOG_LABEL[l] = (await import(`../content/blog/${l}.mjs`)).default.ui.blog; } catch { /* language not written yet */ } }
+const BLOG_POSTS = {};
+for (const l of I18N.LANGS.map((x) => x.code)) { try { const B = (await import(`../content/blog/${l}.mjs`)).default; BLOG_LABEL[l] = B.ui.blog; BLOG_POSTS[l] = B.posts; } catch { /* language not written yet */ } }
 // Footer and home-page links to the rasi, nakshatra and festival pages (built by tools/pages.mjs; text in content/pages/<lang>.mjs)
 const EXTRA = {};
 for (const l of ['ta', 'te', 'hi']) {
@@ -42,6 +47,9 @@ for (const l of ['ta', 'te', 'hi']) {
   EXTRA[l] = [U.rasi_hub && [`rasi/${l}/`, U.rasi_hub, U.rasi_hub_desc], U.nak_hub && [`nakshatra/${l}/`, U.nak_hub, U.nak_hub_desc], U.fest_hub && [`festivals/${l}/`, U.fest_hub, U.fest_hub_desc]].filter(Boolean);
 }
 export const LANG_CODES = I18N.LANGS.map((l) => l.code);
+const ADS_OFF_LANGS = ['or'];
+export const adsenseHead = (lang) => SITE.adsenseClient
+  ? `\n<meta name="google-adsense-account" content="${SITE.adsenseClient}">${ADS_OFF_LANGS.includes(lang) ? '' : `\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}" crossorigin="anonymous"></script>`}` : '';
 // IndexNow lets Bing, Yandex, Seznam and Naver know the moment a page changes. The key is public by design.
 export const INDEXNOW_KEY = 'a7c3e91f5b2d4086b1e4f9c27d8a6e35';
 // The three tool pages get their own URL per language: /ta/, /ta/porutham, /ta/panchangam ...
@@ -79,6 +87,18 @@ function popularLinks(lang, taken = '') {
   return `<nav class="foot-popular" aria-label="${escAttr(P.h)}"><p>${escText(P.h)}${P.rasi ? ` · ${escText(P.rasi)}` : ''}</p>${links.filter(([h]) => !taken.includes(`href="${h}"`)).map(([h, t]) => `<a href="${h}">${escText(t)}</a>`).join('')}</nav>`;
 }
 
+function toolGuide(lang, key) {
+  const G = GUIDES[lang] || GUIDES.en, T = G[key];
+  const posts = BLOG_POSTS[lang] || {};
+  const links = T.links.filter((slug) => posts[slug]).map((slug) => `<li><a href="blog/${lang}/${slug}/">${escText(posts[slug].title)}</a></li>`).join('');
+  return `<section class="tool-guide prose" aria-labelledby="tg-${key}">
+  <h2 id="tg-${key}">${escText(T.h)}</h2>
+  ${T.p.map((x) => `<p>${escText(x)}</p>`).join('\n  ')}
+  <h3>${escText(G.faq)}</h3>
+  ${T.faq.map(([q, a]) => `<h4>${escText(q)}</h4><p>${escText(a)}</p>`).join('\n  ')}${links ? `\n  <p class="tool-guide-more">${escText(G.more)}:</p><ul>${links}</ul>` : ''}
+</section>`;
+}
+
 const navText = (lang, key) => (I18N.UI[lang] && I18N.UI[lang][key]) || I18N.UI.en[key] || '';
 // A row of links to every part of the site, in the page's language. Posts and the guide list show it, so a visitor
 // who arrives from a video can reach the chart, porutham, panchangam, rasi palan and the rest in one tap.
@@ -96,8 +116,10 @@ export function layout({ page, file, title, description, body, scripts = true, b
     + EXTRAS.navLink(lang, page)
     + `<a href="reports" data-keep-lang data-paid data-i18n="nav_reports"${page === 'reports' ? ' aria-current="page"' : ''}>${escText(navText(lang, 'nav_reports'))}</a>`
     + (BLOG_LABEL[lang] ? `<a href="blog/${lang}/" data-blog data-i18n="nav_blog"${page === 'blog' ? ' aria-current="page"' : ''}>${escText(navText(lang, 'nav_blog'))}</a>` : '');
-  const adsense = SITE.adsenseClient
-    ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}" crossorigin="anonymous"></script>` : '';
+  // AdSense: the account meta tag (site ownership check) goes on every page; the ad script stays off pages in a
+  // language AdSense does not support (Odia, checked Dec 2026 at support.google.com/adsense/answer/9727), because
+  // Google's unsupported-language policy forbids ads there.
+  const adsense = adsenseHead(lang);
   const canonical = `${SITE.url}/${pretty(file)}`;
   const jsonld = page === 'chart' ? `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'WebApplication', name: SITE.name, url: SITE.url,
@@ -203,7 +225,8 @@ ${MYSTAR_CARD[lang]}
   <a href="rasi-palan/${lang}/" data-palan><h3 data-i18n="nav_palan"></h3><p>${I18N.TERMS[lang].rasi.join(' · ')}</p></a>
   ${(EXTRA[lang] || []).map(([href, label, desc]) => `<a href="${href}"><h3>${escText(label)}</h3><p>${escText(desc)}</p></a>`).join('\n  ')}
 </section>
-${FUN.homeCards(lang)}`
+${FUN.homeCards(lang)}
+${toolGuide(lang, 'chart')}`
 }));
 
 // ---- Marriage matching ----
@@ -217,7 +240,8 @@ write(`${pre}porutham.html`, layout({
   <div class="match-grid" id="match-people"></div>
   <div class="match-submit"><button class="btn" type="submit" data-i18n="btn_match"></button>${privateNote}</div>
 </form>
-<section id="match-result" class="result" aria-live="polite" hidden></section>`
+<section id="match-result" class="result" aria-live="polite" hidden></section>
+${toolGuide(lang, 'match')}`
 }));
 
 // ---- Panchangam ----
@@ -235,7 +259,8 @@ write(`${pre}panchangam.html`, layout({
     <button class="btn" type="submit" data-i18n="btn_panchang"></button>
   </form>
 </section>
-<section id="panch-result" class="result" aria-live="polite" hidden></section>`
+<section id="panch-result" class="result" aria-live="polite" hidden></section>
+${toolGuide(lang, 'panch')}`
 }));
 }
 
@@ -322,6 +347,11 @@ prose('about.html', 'About', `<h1>About ${SITE.name}</h1>
 <h2>Place data</h2>
 <p>Area names, pincodes and coordinates come from the All India Pincode Directory published by the Department of Posts on data.gov.in under the Government Open Data License – India.</p>
 <p>Towns and cities worldwide: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0). US ZIP codes and Canadian postal areas: the open <code>zipcodes</code> dataset. UK postcodes: Office for National Statistics Postcode Directory and OS Open Names (Open Government Licence v3; contains OS data © Crown copyright and database right). Time zones: <a href="https://github.com/photostructure/tz-lookup" rel="noopener">tz-lookup</a> (CC0). Places the offline list does not have, the map and “Use my location” names: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors (ODbL), searched with Photon (komoot) and Nominatim; map drawn with <a href="https://leafletjs.com" rel="noopener">Leaflet</a>.</p>
+<h2>Who runs RasiVani</h2>
+<p>${SITE.name} is a unit of Krishna WB &amp; Digi House, a small business in ${SITE.address}. We build it so that families can read their jathagam, porutham and panchangam in their own language, for free, with the reasoning shown.</p>
+<p>The guides, festival pages and yearly rasi palan are written by our team in plain language. Each guide names its sources and keeps tradition separate from scientific evidence. Our YouTube videos cover the same topics.</p>
+<h2>How the daily rasi palan is made</h2>
+<p>The daily rasi palan is prepared by our own software every night at 00:05 India time. It reads the real sky for that day (the Moon’s sign and nakshatra, the tithi, Chandrashtamam and the slow planets) and turns each rasi’s position into the traditional meaning we have written for it. That is why two days rarely read the same, and why the page names the Moon position it is based on.</p>
 <h2>A note on belief</h2>
 <p>Astrology is a cultural and traditional practice. It is not a science, and nothing on this site is medical, financial, legal or relationship advice. For important decisions, talk to the people involved and to a qualified professional.</p>`);
 

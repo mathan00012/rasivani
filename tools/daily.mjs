@@ -13,7 +13,7 @@
 import { writeFileSync, readFileSync, mkdirSync, readdirSync, existsSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE, layout, STATIC_PAGES, toolHref } from './build.mjs';
+import { SITE, layout, STATIC_PAGES, toolHref, adsenseHead } from './build.mjs';
 import { loadBlog, buildBlog, guideLinks, loadVideos } from './blog.mjs';
 import { buildPages, rasiPageHref, rasiPageLabel, festivalOn } from './pages.mjs';
 import { buildYear, yearData, YEAR_LANGS, YEARS } from './year.mjs';
@@ -346,7 +346,9 @@ for (const lang of LANGS) {
   // Older day pages were written with .html links; Cloudflare redirects those, so point them at the final addresses.
   for (const f of readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.html$/.test(x))) {
     const before = readFileSync(join(dir, f), 'utf8');
-    const after = before.replace(/(href="[^"]*?\/?(?!index)[\w-]+)\.html(?=["?#])/g, '$1');
+    let after = before.replace(/(href="[^"]*?\/?(?!index)[\w-]+)\.html(?=["?#])/g, '$1');
+    // Day pages written before the AdSense id was set get the AdSense tags once, so ads reach the archive too.
+    if (SITE.adsenseClient && !after.includes('google-adsense-account')) after = after.replace('</head>', `${adsenseHead(lang)}\n</head>`);
     if (after !== before) writeFileSync(join(dir, f), after);
   }
   for (const [i, dt] of days.entries()) {
