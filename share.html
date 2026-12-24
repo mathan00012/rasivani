@@ -64,7 +64,7 @@
   <div id="videoOut"></div>
   <div class="grid" id="grid"></div>
   <details open><summary>Caption (paste under the post)</summary>
-    <p class="help">Already copied when you press "Copy caption". On YouTube use the first line as the title.</p>
+    <p class="help">Already copied when you press "Copy caption". The first line is the ready YouTube title (channel handle + date hashtags): paste it in the title box, the rest is the description.</p>
     <textarea id="caption" aria-label="Caption"></textarea>
   </details>
 </main>
@@ -324,11 +324,23 @@
     const a = document.createElement('a'); a.href = url; a.download = fileName(i); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
+  // First caption line = ready-to-paste YouTube title: day title, channel handle, #25th #december #2026 #tamilrasipalan
+  const HANDLE = { ta: '@rasivani.official', te: '@rasivani.telugu', hi: '@RasiVani-hindi' };
+  const LANG_TAG = { ta: 'tamilrasipalan', te: 'telugurasipalithalu', hi: 'hindirashifal', kn: 'kannadarashibhavishya', ml: 'malayalamrasiphalam', en: 'dailyhoroscope' };
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  function titleLine(d, k) {
+    const [y, m, dd] = d.date.split('-').map(Number);
+    const suf = dd % 100 >= 11 && dd % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[dd % 10] || 'th';
+    const tail = `${HANDLE[data.lang] ? ' ' + HANDLE[data.lang] : ''} #${dd}${suf} #${MONTHS[m - 1]} #${y}${LANG_TAG[data.lang] ? ' #' + LANG_TAG[data.lang] : ''}`;
+    const head = d.title.split(':')[0].replace(/,/g, '').trim();
+    const withSpecial = (d.special && d.special.length ? d.special[0] + ' · ' : '') + head;
+    return ((withSpecial + tail).length <= 100 ? withSpecial : head) + tail;
+  }
   function caption() {
     const d = data.days[+$('day').value], lang = data.lang, H = hookOf(lang), k = dayHook(d);
     const hookLine = (k.headline ? ' · ' + k.headline : '') + ` · ${H.lucky}: ${k.best.map((s) => s.name).join(', ')}`;
     const lines = d.signs.map((s) => `${s.glyph} ${s.name} ${'★'.repeat(overall(s.scores))}${'☆'.repeat(5 - overall(s.scores))}${s.chandra ? ' · ' + data.labels.chandra : ''}`);
-    return `${data.h1} · ${d.dateText}${hookLine}\n${data.labels.tithi}: ${d.tithi} · ${data.labels.nakshatra}: ${d.nakshatra}${d.special.length ? ' · ' + d.special.join(' · ') : ''}\n\n${lines.join('\n')}\n\n${CTA[lang] || CTA.en}: https://${SITE}/rasi-palan/${lang}/\n\n${H.comment}\n\n${TAGS[lang] || TAGS.en}`;
+    return `${titleLine(d, k)}\n${data.h1} · ${d.dateText}${hookLine}\n${data.labels.tithi}: ${d.tithi} · ${data.labels.nakshatra}: ${d.nakshatra}${d.special.length ? ' · ' + d.special.join(' · ') : ''}\n\n${lines.join('\n')}\n\n${CTA[lang] || CTA.en}: https://${SITE}/rasi-palan/${lang}/\n\n${H.comment}\n\n${TAGS[lang] || TAGS.en}`;
   }
   // the comment to pin under the Short (the weekly Shorts maker saves it as pinned-comment.txt)
   window.rvPinned = () => `${hookOf(data.lang).comment}\n${CTA[data.lang] || CTA.en}: https://${SITE}/rasi-palan/${data.lang}/`;
