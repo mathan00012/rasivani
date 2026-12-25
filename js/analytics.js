@@ -16,6 +16,27 @@
   // Count only the live site, not local previews, Playwright card drawing or the Cloudflare preview addresses.
   if (!/(^|\.)rasivani\.com$/.test(location.hostname)) { window.rvTrack = function () {}; return; }
 
+  // "Don't count me": the owner's own browsers. Opening any page with ?dont-count-me (or the post maker, share.html,
+  // which only the owner uses) marks this browser; ?count-me undoes it. Nothing at all is sent from a marked browser.
+  try {
+    var qs = new URLSearchParams(location.search);
+    if (qs.has('dont-count-me') || /^\/share(\.html)?$/.test(location.pathname)) localStorage.setItem('rv-nocount', '1');
+    if (qs.has('count-me')) localStorage.removeItem('rv-nocount');
+    if (localStorage.getItem('rv-nocount') === '1') {
+      window.rvTrack = function () {};
+      if (qs.has('dont-count-me') || qs.has('count-me')) {
+        var note = function () {
+          var d = document.createElement('p'); d.setAttribute('role', 'status');
+          d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:560px;margin:0 auto;padding:12px 14px;background:#2b8a3e;color:#fff;border-radius:10px;font:15px/1.4 system-ui,sans-serif';
+          d.textContent = 'Done: Google Analytics will not count this browser. Open this link once in every browser you use.';
+          document.body.appendChild(d);
+        };
+        if (document.body) note(); else document.addEventListener('DOMContentLoaded', note);
+      }
+      return;
+    }
+  } catch (e) { /* storage blocked: count as normal */ }
+
   var KEY = 'rv-consent';
   var store = {
     get: function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
