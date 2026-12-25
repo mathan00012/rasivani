@@ -15,6 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, layout, STATIC_PAGES, toolHref, adsenseHead } from './build.mjs';
 import { waLink } from './share.mjs';
+import { stampAnalytics } from './analytics.mjs';
 import { loadBlog, buildBlog, guideLinks, loadVideos } from './blog.mjs';
 import { buildPages, rasiPageHref, rasiPageLabel, festivalOn } from './pages.mjs';
 import { buildYear, yearData, YEAR_LANGS, YEARS } from './year.mjs';
@@ -422,4 +423,6 @@ writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 ${urls.map(([u, d]) => `  <url><loc>${u}</loc><lastmod>${d}</lastmod></url>`).join('\n')}
 </urlset>
 `);
+// Google Analytics on every page (or off everywhere), whatever generator wrote it
+stampAnalytics(root);
 console.log(`Rasi palan ready for ${days.map((d) => d.toISOString().slice(0, 10)).join(', ')} in ${LANGS.length} languages (${LANGS.length * 12} rasi pages, ${urls.length} sitemap URLs)`);

@@ -22,6 +22,13 @@
     $$('.prod').forEach((el) => { const pr = $('.prod-price', el); if (pr) pr.textContent = money(el.dataset.product); });
     const buy = $('#rep-buy'); if (buy && window.RT) buy.textContent = r('btn_buy', { price: money(current ? current.product : product) });
   }
+  // Google Analytics events (js/analytics.js; does nothing until SITE.gaId is set). Only the report type and price
+  // are sent: never names, birth details, places, email or phone.
+  const track = (name, k, extra) => {
+    if (!window.rvTrack) return;
+    const value = PRICE && PRICE.prices[k] ? +PRICE.prices[k] : ReportText.PRODUCTS[k] ? +ReportText.PRODUCTS[k].price : 0;
+    window.rvTrack(name, Object.assign({ product: k, value, currency: PRICE ? PRICE.currency : 'INR' }, extra || {}));
+  };
   const loaded = {};
   function loadScript(src) {
     if (!loaded[src]) loaded[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete loaded[src]; rej(new Error('load ' + src)); }; document.head.appendChild(s); });
@@ -153,6 +160,7 @@
     const prev = (store.get('rv-reports') || []).find((x) => x.key === current.key && covers(x.product, product));
     if (prev) Object.assign(current, { unlocked: true, pid: prev.pid, token: prev.token, product: prev.product, email: prev.email || email });
     await paint();
+    if (!current.unlocked) track('view_item', product);
     $('#rep-result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
 
@@ -170,6 +178,7 @@
     const phone = $('#r-phone') ? $('#r-phone').value.trim() : '';
     if (phone && !validPhone(phone)) { status(r('err_phone'), true); $('#r-phone').focus(); return; }
     current.email = email;
+    track('begin_checkout', current.product);
     status(r('paying'));
     let order;
     try {
@@ -177,7 +186,8 @@
         phone, news: !!($('#r-consent') && $('#r-consent').checked), tz: current.inp.tz, gender: current.gender || '',
         place: current.meta.place || '', name2: (current.p2 && current.p2.name) || '', place2: (current.meta.other && current.meta.other.place) || '' });
       await loadScript('https://checkout.razorpay.com/v1/checkout.js');
-    } catch (e) { status(r('pay_unavailable'), true); return; }
+    } catch (e) { status(r('pay_unavailable'), true); track('payment_failed', current.product, { method: 'unavailable' }); return; }
+    current.order = { amount: order.amount, currency: order.currency || 'INR' };
     const rzp = new window.Razorpay({
       key: order.key_id, order_id: order.order_id, amount: order.amount, currency: order.currency || 'INR',
       name: 'RasiVani', description: r('title_' + current.product), image: new URL('icons/icon-192.png', location.href).href,
@@ -185,14 +195,16 @@
       handler: (resp) => confirm({ order_id: resp.razorpay_order_id, payment_id: resp.razorpay_payment_id, signature: resp.razorpay_signature }),
       modal: { ondismiss: () => status('') }
     });
-    rzp.on('payment.failed', () => status(r('pay_fail'), true));
+    rzp.on('payment.failed', () => { status(r('pay_fail'), true); track('payment_failed', current.product, { method: 'razorpay' }); });
     rzp.open();
   }
   async function confirm(p) {
     status('…');
     try {
       const v = await api('/api/verify', Object.assign({ product: current.product, key: current.key }, p));
+      const o = current.order;
       unlock(v);
+      track('purchase', v.product || current.product, Object.assign({ transaction_id: p.payment_id }, o && o.amount ? { value: o.amount / 100, currency: o.currency } : {}));
       status(r('paid_ok', { email: current.email }));
       sendEmail(false);
     } catch (e) { status(r('recover_fail') + ' ' + r('payment_id') + ': ' + p.payment_id, true); }
@@ -391,7 +403,7 @@
     }
     if ($('#r-two')) $('#r-two').addEventListener('change', () => pickProduct(product));
     const qp = new URLSearchParams(location.search).get('report');
-    $$('.prod').forEach((el) => el.addEventListener('click', () => pickProduct(el.dataset.product)));
+    $$('.prod').forEach((el) => el.addEventListener('click', () => { pickProduct(el.dataset.product); track('select_item', el.dataset.product); }));
     pickProduct(ReportText.PRODUCTS[qp] ? qp : 'complete');
     ensureText(lang()).then(paintStatic);
     $('#rep-form').addEventListener('submit', preview);
