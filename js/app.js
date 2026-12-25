@@ -239,6 +239,10 @@
     $$('[data-ptext]').forEach((el) => { el.textContent = window.Places.text(l, el.dataset.ptext); });
     const sel = $('#lang'); if (sel) sel.value = l;
     $$('a[data-palan]').forEach((a) => { a.setAttribute('href', `rasi-palan/${l}/`); });
+    // Phone bar: once the visitor has picked their star (home page card), the rasi palan tab opens their own rasi.
+    { const ms = store.get('rv-mystar'), RS = ['mesha', 'vrishabha', 'mithuna', 'karka', 'simha', 'kanya', 'tula', 'vrischika', 'dhanu', 'makara', 'kumbha', 'meena'];
+      let mr = null; try { mr = typeof ms === 'string' ? JSON.parse(ms) : ms; } catch (e) { /* bad value */ }
+      if (mr && RS[mr.rasi]) $$('a[data-myrasi]').forEach((a) => { a.setAttribute('href', `rasi-palan/${l}/${RS[mr.rasi]}/`); }); }
     $$('a[data-blog]').forEach((a) => { a.setAttribute('href', `blog/${l}/`); });
     $$('a[data-keep-lang]').forEach((a) => {
       const f = a.dataset.keepLang || a.getAttribute('href').split('?')[0].split('/').pop();

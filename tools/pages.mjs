@@ -80,6 +80,20 @@ const padaText = (lang, padas) => (padas.length === 4 ? TXT[lang].pada_all : fil
 const rasiAlt = (path) => RASI_LANGS.map((l) => `\n<link rel="alternate" hreflang="${l}" href="${SITE.url}/${path(l)}">`).join('');
 const rasiLangMap = (path) => Object.fromEntries(RASI_LANGS.map((l) => [l, path(l)]));
 
+// One honest report offer on rasi + nakshatra pages (Dec 2026). Searchers here want to know their star and padam,
+// so the free chart answers that, and the matching paid report is "Birth Star Secrets" with its free preview first.
+// The price is the report's listed price (js/report-text.js); no countdowns, no reviews, no fear.
+const OFFER = {
+  ta: { h: 'உங்கள் நட்சத்திரம், பாதம் சரியாகத் தெரிய வேண்டுமா?', p: 'பிறந்த தேதி, நேரம், ஊர் கொடுத்தால் உங்கள் நட்சத்திரம், பாதம், ராசி இலவசமாகத் தெரியும். மேலும் அறிய விரும்பினால் “பிறந்த நட்சத்திர ரகசியங்கள்” அறிக்கை (10 பகுதிகள்): நட்சத்திர தெய்வம், நீங்கள் பிறந்த நாளின் பஞ்சாங்கம், நட்சத்திரப் பிறந்தநாள் தேதிகள்.', btn: 'இலவச மாதிரி பார்க்க', free: 'இலவச ஜாதகம்', price: 'முழு அறிக்கை ₹49 · ஒரு முறை மட்டும் கட்டணம் · முதலில் இலவச மாதிரி, பிறகுதான் கட்டணம்' },
+  hi: { h: 'अपना नक्षत्र और पद पक्का जानना है?', p: 'जन्म तारीख, समय और जगह देकर अपना नक्षत्र, पद और राशि मुफ्त में देखें। और जानना चाहें तो “जन्म नक्षत्र के रहस्य” रिपोर्ट (10 भाग): नक्षत्र देवता, आपके जन्म के दिन का पंचांग और नक्षत्र जन्मदिन की तारीखें।', btn: 'मुफ्त नमूना देखें', free: 'मुफ्त कुंडली', price: 'पूरी रिपोर्ट ₹49 · सिर्फ एक बार भुगतान · पहले मुफ्त नमूना, फिर भुगतान' }
+};
+function offerBox(lang) {
+  const o = OFFER[lang];
+  if (!o) return '';
+  return `<aside class="offer" data-paid><h2>${esc(o.h)}</h2><p>${esc(o.p)}</p>
+    <p class="cta-row"><a class="btn" href="reports?report=star&amp;lang=${lang}">${esc(o.btn)} →</a></p>
+    <p class="price">${esc(o.price)} · <a href="${toolHref(lang, 'index.html')}">${esc(o.free)} →</a></p></aside>`;
+}
 function rasiPage(lang, r, today) {
   const T = I18N.TERMS[lang], U = TXT[lang], P = PALAN[lang], M = PALAN_MORE[lang];
   const slug = RASI_SLUG[r], name = T.rasi[r], lord = RASI_LORD[r];
@@ -145,6 +159,7 @@ function rasiPage(lang, r, today) {
 <div class="sign-layout">
 <article class="sign-main">
   ${starBox}
+  ${offerBox(lang)}
   <section class="block"><h2 class="h3">${esc(U.nature)}</h2><p class="overview">${esc(U.rasi_nature[r])}</p></section>
   <section class="block"><h2 class="h3">${esc(U.today)} · ${esc(longDate(lang, today))}</h2><p>${esc(P.house[hToday - 1])}${hToday === 8 ? ` <span class="chandra-tag">${esc(P.chandra)}</span>` : ''}</p>
     <p><a href="rasi-palan/${lang}/${slug}/">${esc(U.today_more)} →</a></p></section>
@@ -256,6 +271,7 @@ function nakPage(lang, n, today) {
   <section class="block"><h2 class="h3">${esc(U.tara_today)} · ${esc(longDate(lang, today))}</h2>
     <p>${esc(fill(U.tara_line, { today: T.nak[todayStar], nak: name, tara: U.taras[tara] }))}</p>
     <p class="overview">${esc(U.tara_text[tara])}</p></section>
+  ${offerBox(lang)}
   <div class="ad-slot" data-ad="nak-mid"></div>
   <section class="block"><h2 class="h3">${esc(fill(U.nak_month_title, { month }))}</h2>
     <h3>${esc(fill(U.month_good, { month: monthName(lang, today) }))}</h3>${chips(good.map((iso) => [shortDay(lang, iso)]))}

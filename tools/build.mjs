@@ -74,6 +74,43 @@ const ICON = {
   lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>`
 };
 
+// Phone navigation (Dec 2026): on screens up to 820px the header link strip is hidden and a bar of 5 big tabs sits at
+// the bottom, in reach of the thumb: birth chart, rasi palan (the visitor's own rasi once they have picked it),
+// porutham, reports and "More". "More" opens a sheet with today's palan for all 12 rasis, every tool, and the languages.
+// Plain HTML (<details>), so it works before and without JavaScript; js/app.js and the small inline script only
+// personalise the rasi palan tab and close the sheet.
+const MNAV_ICON = {
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>',
+  palan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
+  match: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="13" r="5.5"/><circle cx="15" cy="13" r="5.5"/><path d="M12 3.5l1.2 2.3 2.5.4-1.8 1.7.4 2.4-2.3-1.2-2.3 1.2.4-2.4-1.8-1.7 2.5-.4z" fill="currentColor" stroke="none"/></svg>',
+  reports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2.8h8.5L19 7.3v13.9H6z"/><path d="M14.5 2.8v4.5H19M9 12h7M9 15.5h7M9 19h4"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>'
+};
+const MNAV_GLYPH = ['♈︎', '♉︎', '♊︎', '♋︎', '♌︎', '♍︎', '♎︎', '♏︎', '♐︎', '♑︎', '♒︎', '♓︎'];
+export function phoneNav(lang, page, langLinks, stamped = false) {
+  const lab = (key) => `<span data-i18n="${key}">${escText(navText(lang, key))}</span>`;
+  const tab = (key, href, attrs, current) => `<a href="${href}" ${attrs}${current ? ' aria-current="page"' : ''}>${MNAV_ICON[key]}${lab(`mnav_${key}`)}</a>`;
+  const rasis = POP_RASI.map((slug, i) => `<a href="rasi-palan/${lang}/${slug}/" data-rasi="${i}"><span aria-hidden="true">${MNAV_GLYPH[i]}</span>${escText(I18N.TERMS[lang].rasi[i])}</a>`).join('');
+  return `<nav class="mnav" aria-label="Menu"${stamped ? ' data-stamped' : ''}>
+  ${tab('chart', toolHref(lang, 'index.html'), 'data-keep-lang="index.html"', page === 'chart')}
+  ${tab('palan', `rasi-palan/${lang}/`, 'data-palan data-myrasi', page === 'palan')}
+  ${tab('match', toolHref(lang, 'porutham.html'), 'data-keep-lang="porutham.html"', page === 'match')}
+  ${tab('reports', 'reports', 'data-keep-lang data-paid', page === 'reports')}
+  <details class="mnav-more"><summary>${MNAV_ICON.more}${lab('mnav_more')}</summary>
+    <div class="mnav-sheet">
+      <p class="mnav-h" data-i18n="mnav_rasis">${escText(navText(lang, 'mnav_rasis'))}</p>
+      <div class="mnav-rasis">${rasis}</div>
+      <p class="mnav-h" data-i18n="mnav_all">${escText(navText(lang, 'mnav_all'))}</p>
+      ${exploreNav(lang).replace('class="explore"', 'class="explore mnav-tools"')}
+      <p class="mnav-h" data-i18n="nav_lang">${escText(navText(lang, 'nav_lang'))}</p>
+      <div class="mnav-langs">${langLinks}</div>
+    </div>
+  </details>
+</nav>
+<script>(function(){try{var m=JSON.parse(localStorage.getItem('rv-mystar')||'null'),l=document.body.dataset.lang,S=${JSON.stringify(POP_RASI)};if(m&&S[m.rasi]!=null){var a=document.querySelector('.mnav a[data-myrasi]');if(a)a.href='rasi-palan/'+l+'/'+S[m.rasi]+'/';var c=document.querySelector('.mnav-rasis a[data-rasi="'+m.rasi+'"]');if(c)c.className='mine';}}catch(e){}
+var d=document.querySelector('.mnav-more');if(d){document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false;});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open){d.open=false;d.querySelector('summary').focus();}});}})();</script>`;
+}
+
 // Footer links to the pages that win Google searches (rasi + nakshatra pages, festivals, 2027 yearly and
 // peyarchi pages), so every page in a language passes them a link. Added 23-24 Dec 2026 after the Search
 // Console review: the rasi pages had about 18 internal links each, the festival pages about 5.
@@ -180,6 +217,7 @@ ${body}
   <nav class="foot-langs" aria-label="Languages">${langLinks}</nav>
   <div class="foot-links">${BLOG_LABEL[lang] ? `<a href="blog/${lang}/">${escText(BLOG_LABEL[lang])}</a>` : ''}${(EXTRA[lang] || []).map(([href, label]) => `<a href="${href}">${escText(label)}</a>`).join('')}${EXTRAS.footLinks(lang)}${FUN.footLinks(lang)}${BABY.footLinks(lang)}<a href="about" data-keep-lang data-i18n="about"></a><a href="privacy" data-keep-lang data-i18n="privacy"></a><a href="contact" data-keep-lang data-i18n="contact"></a><a href="terms" data-keep-lang data-paid>Terms</a><a href="refund" data-keep-lang data-paid>Refunds</a><span>© ${SITE.updated.slice(0, 4)} ${SITE.name}</span></div>
 </div></footer>
+${phoneNav(lang, page, langLinks)}
 ${scripts ? ['js/i18n.js', 'js/astro.js', 'js/places.js', ...(page === 'reports' ? ['js/report.js', 'js/report-text.js', 'js/report-plus.js', 'js/rt/en.js', 'js/rt3/en.js', 'js/rt4.js', 'js/reports-page.js'] : []), 'js/app.js'].map((f) => `<script src="${asset(f)}"></script>`).join('') : ''}
 </body>
 </html>
