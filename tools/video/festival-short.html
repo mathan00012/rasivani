@@ -5,7 +5,7 @@
 <body><canvas id="c" width="1080" height="1920"></canvas>
 <script>
 // Festival Short (1080x1920), drawn frame by frame from a list of scenes: window.setup(S), then window.draw(t) -> JPEG data URL.
-// S = { font, art: 'vel'|'lingam'|'toran', hue, scenes: [{ type, dur, ... }] }. Types: hook, info, todo, rasis, care, end, loop.
+// S = { font, art: 'vel'|'lingam'|'toran'|'holika'|'kalash', hue, scenes: [{ type, dur, ... }] }. Types: hook, info, todo, rasis, care, end, loop.
 const c = document.getElementById('c'), x = c.getContext('2d'), W = 1080, H = 1920;
 let S, F, starts = [];
 const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3));
@@ -82,7 +82,44 @@ function toran(cx, cy, s, t, k) {
   x.fillStyle = '#7cb342'; for (const [dx, a] of [[-120, -0.6], [130, 0.5]]) { x.save(); x.translate(dx, -60); x.rotate(a); x.beginPath(); x.ellipse(0, -40, 26, 60, 0, 0, 7); x.fill(); x.restore(); }
   x.restore();
 }
-const ART = { vel, lingam, toran };
+function holika(cx, cy, s, t, k) {
+  // Holika bonfire: crossed logs, flickering flames, colour powder puffs (gulal) drifting up
+  x.save(); x.translate(cx, cy); x.scale(s, s);
+  glow(0, -200, 520, 0.5 * k);
+  const cols = ['#ff3d7f', '#ffd60a', '#2ec4b6', '#8e44ff', '#ff7b00'];
+  for (let i = 0; i < 10; i++) { const p = (t * 0.22 + i / 10) % 1, a = i * 2.1; x.globalAlpha = k * 0.55 * Math.sin(p * Math.PI); x.fillStyle = cols[i % 5];
+    x.beginPath(); x.arc(Math.cos(a) * (170 + p * 110), -240 - p * 360 + Math.sin(a) * 40, 34 + p * 50, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+  x.fillStyle = '#5d3a1a'; for (const a of [-0.5, 0.5, -0.2, 0.2]) { x.save(); x.translate(0, 80); x.rotate(a); x.fillRect(-26, -330, 52, 380); x.restore(); }
+  for (let i = 0; i < 7; i++) {
+    const f = Math.sin(t * 9 + i * 1.7) * 0.12 + 1, hgt = (260 + (i % 3) * 90) * f * (0.4 + 0.6 * k), w = 90 - (i % 3) * 15, dx = (i - 3) * 55;
+    const g = x.createLinearGradient(0, 40, 0, 40 - hgt); g.addColorStop(0, '#ffef9a'); g.addColorStop(0.45, '#ff9f1c'); g.addColorStop(1, 'rgba(230,57,70,0)');
+    x.fillStyle = g; x.beginPath(); x.moveTo(dx - w, 40); x.quadraticCurveTo(dx - w * 0.7, 40 - hgt * 0.55, dx + Math.sin(t * 5 + i) * 18, 40 - hgt); x.quadraticCurveTo(dx + w * 0.7, 40 - hgt * 0.55, dx + w, 40); x.fill();
+  }
+  x.fillStyle = '#3b2412'; x.beginPath(); x.ellipse(0, 70, 300, 50, 0, 0, 7); x.fill();
+  x.restore();
+}
+function kalash(cx, cy, s, t, k) {
+  // Navratri kalash: copper pot on barley sprouts, mango leaves, coconut in red chunari, akhand jyoti diya
+  x.save(); x.translate(cx, cy); x.scale(s, s);
+  glow(0, -260, 480, 0.45 * k);
+  x.fillStyle = '#7a4a12'; x.beginPath(); x.ellipse(0, 150, 330, 60, 0, 0, 7); x.fill();
+  x.fillStyle = '#6dbb3a'; for (let i = 0; i < 26; i++) { const px = -290 + i * 23, hh = (60 + (i * 37) % 50) * (0.3 + 0.7 * k); x.fillRect(px, 140 - hh, 7, hh); }
+  const g = x.createLinearGradient(-200, 0, 200, 0); g.addColorStop(0, '#8c3b12'); g.addColorStop(0.45, '#e07b39'); g.addColorStop(1, '#7a2e0b');
+  x.fillStyle = g; x.beginPath(); x.moveTo(-90, -230); x.bezierCurveTo(-260, -160, -260, 120, -110, 140); x.lineTo(110, 140); x.bezierCurveTo(260, 120, 260, -160, 90, -230); x.closePath(); x.fill();
+  x.fillStyle = '#c0392b'; x.fillRect(-200, -80, 400, 20);
+  x.font = "900 120px 'Noto Sans Devanagari'"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffd166'; x.fillText('ॐ', 0, 20);
+  x.fillStyle = '#2e7d32'; for (const a of [-1.1, -0.65, -0.25, 0.25, 0.65, 1.1]) { x.save(); x.translate(0, -250); x.rotate(a + Math.sin(t * 2 + a) * 0.04); x.beginPath(); x.ellipse(0, -90, 28, 100, 0, 0, 7); x.fill(); x.restore(); }
+  x.fillStyle = '#d62828'; x.beginPath(); x.ellipse(0, -330, 110, 120, 0, 0, 7); x.fill();
+  x.fillStyle = '#ffba08'; for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(-100 + i * 25, -270 + Math.sin(i) * 6, 7, 0, 7); x.fill(); }
+  x.fillStyle = '#6b3e1f'; x.beginPath(); x.ellipse(0, -445, 30, 22, 0, 0, 7); x.fill();
+  // diya on the right
+  x.save(); x.translate(330, 110); x.fillStyle = '#b5651d'; x.beginPath(); x.ellipse(0, 0, 80, 32, 0, 0, Math.PI); x.fill();
+  const fl = 1 + Math.sin(t * 11) * 0.1; const fg = x.createLinearGradient(0, 0, 0, -110 * fl); fg.addColorStop(0, '#fff3b0'); fg.addColorStop(1, 'rgba(255,140,0,0)');
+  x.fillStyle = fg; x.beginPath(); x.moveTo(-22, 0); x.quadraticCurveTo(0, -60, 0, -110 * fl); x.quadraticCurveTo(0, -60, 22, 0); x.fill(); x.restore();
+  x.restore();
+}
+const ART = { vel, lingam, toran, holika, kalash };
 function art(t, cx, cy, s, k) { ART[S.art](cx, cy, s, t, k); }
 
 window.setup = async (s) => { S = s; F = s.font; let t0 = 0; starts = s.scenes.map((sc) => { const a = t0; t0 += sc.dur; return a; }); S.total = t0; await document.fonts.load(`800 60px ${F}`); await document.fonts.load(`500 60px ${F}`); await document.fonts.load(`800 60px 'Noto Sans'`); await document.fonts.ready; return t0; };
