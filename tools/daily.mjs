@@ -20,6 +20,7 @@ import { buildPages, rasiPageHref, rasiPageLabel, festivalOn } from './pages.mjs
 import { buildYear, yearData, YEAR_LANGS, YEARS } from './year.mjs';
 import { buildPeyarchi, peyarchiData, PEYARCHI } from './peyarchi.mjs';
 import { buildPongal, pongalData, PONGAL_YEARS } from './pongal.mjs';
+import { buildNewYear } from './newyear.mjs';
 // Link to the yearly rasi palan from the daily pages
 const YEAR_LINK = { ta: '{y} ஆண்டு ராசி பலன் →', te: '{y} రాశి ఫలాలు →', hi: 'राशिफल {y} →', en: 'Rasi Palan {y} →' };
 const PEY_LINK = { ta: { guru: 'குரு பெயர்ச்சி {y} →', sani: 'சனிப் பெயர்ச்சி {y} →' }, te: { guru: 'గురు గోచారం {y} →', sani: 'శని గోచారం {y} →' }, hi: { guru: 'गुरु गोचर {y} →', sani: 'शनि गोचर {y} →' }, en: { guru: 'Guru Peyarchi {y} →', sani: 'Sani Peyarchi {y} →' } };
@@ -404,6 +405,8 @@ urls.push(...pageUrls);
 urls.push(...yearUrls);
 urls.push(...peyUrls);
 urls.push(...pongalUrls);
+// Tamil New Year and Ugadi rasi palan pages (ta, te)
+urls.push(...buildNewYear(root, todayIso));
 for (const lang of LANGS) {
   urls.push([`${SITE.url}/rasi-palan/${lang}/`, todayIso]);
   SLUG.forEach((s) => urls.push([`${SITE.url}/rasi-palan/${lang}/${s}/`, todayIso]));

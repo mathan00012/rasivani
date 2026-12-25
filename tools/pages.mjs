@@ -471,7 +471,7 @@ ${pre === 'am' && isMonday ? `<aside class="special"><p>${esc(U.monday_am)}</p><
 }
 
 // festival pages link to the matching rasi palan pages (tools/pongal.mjs)
-const PONGAL_LINK = { pongal: ['pongal-rasi-palan', 'பொங்கல் ராசி பலன் {year}: 12 ராசிகளுக்கும் தை மாத பலன்'], sankranti: ['sankranti-rasi-phalalu', 'సంక్రాంతి రాశి ఫలాలు {year}: 12 రాశులకు'] };
+const PONGAL_LINK = { pongal: ['pongal-rasi-palan', 'பொங்கல் ராசி பலன் {year}: 12 ராசிகளுக்கும் தை மாத பலன்'], sankranti: ['sankranti-rasi-phalalu', 'సంక్రాంతి రాశి ఫలాలు {year}: 12 రాశులకు'], 'tamil-puthandu': ['tamil-puthandu-rasi-palan', 'தமிழ்ப் புத்தாண்டு ராசி பலன் {year}: 12 ராசிகளுக்கும்'], ugadi: ['ugadi-rasi-phalalu', 'ఉగాది రాశి ఫలాలు {year}: 12 రాశులకు'] };
 function festPage(lang, slug, f, today, exists) {
   const U = TXT[lang], F = U.fest[slug];
   const date = longDate(lang, f.day), vars = { year: f.year, date, short: dayMonth(lang, f.day) };
