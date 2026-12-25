@@ -1,4 +1,4 @@
-// Festival Shorts for 2027 (Thai Poosam, Maha Shivaratri, Ugadi, Tamil New Year), 1080x1920, ~29 s, no voice:
+// Festival Shorts for 2027 (Thai Poosam, Maha Shivaratri, Ugadi, Tamil New Year, Holi + Chaitra Navratri in Hindi), 1080x1920, ~29 s, no voice:
 // canvas scenes (festival-short.html) + original drums, bells and whooshes (festival-audio.py, no tanpura).
 // Run from the site folder: node tools/video/make-festival-shorts.mjs <outDir> [thai-poosam-ta,maha-shivaratri-hi,...]
 // Writes <outDir>/<key>/<key>.mp4 + title.txt, description.txt, tags.txt, pinned-comment.txt
@@ -13,6 +13,8 @@ const HERE = dirname(fileURLToPath(import.meta.url)), SITE_DIR = join(HERE, '..'
 await import(pathToFileURL(join(SITE_DIR, 'js', 'astro.js')).href); await import(pathToFileURL(join(SITE_DIR, 'js', 'i18n.js')).href);
 const C = await import(pathToFileURL(join(SITE_DIR, 'tools', 'calendar.mjs')).href);
 const T = globalThis.I18N.TERMS;
+const HF = await import(pathToFileURL(join(SITE_DIR, 'tools', 'hifest.mjs')).href);
+const hiFest = () => HF.hiFestData(2027);
 const YEAR = JSON.parse(readFileSync(join(SITE_DIR, 'social', 'year-2027.json'), 'utf8'));
 const OUT = process.argv[2] || join(SITE_DIR, '..', 'festival-videos');
 const FPS = 30, H = 3600e3;
@@ -73,9 +75,9 @@ function spec(key) {
       te: { hook: 'మహా శివరాత్రి 2027', sub: 'ఈ ఒక్క రాత్రి జాగరణ చేస్తే ఏం ఫలం?', label: 'మహా శివరాత్రి', big: '6 మార్చి, శనివారం రాత్రి', l1: 'చతుర్దశి: 6 మార్చి 12:05 నుండి 7 మార్చి 13:48 వరకు', l2: `నిశీధ కాలం (అర్ధరాత్రి పూజ): ${n}`, todo_h: 'శివరాత్రి రోజు చేయాల్సినవి', todo: ['పగలంతా ఉపవాసం', 'నాలుగు జాముల పూజ, మారేడు దళాలతో అర్చన', 'రాత్రి జాగరణ, "ఓం నమః శివాయ" జపం'], why_l: 'శివరాత్రి ఎందుకు?', why_b: 'జ్యోతిర్లింగ ఆవిర్భావం', why1: 'ఆది అంతం లేని జ్యోతిగా శివుడు వెలసిన రాత్రి', why2: 'మాఘ బహుళ చతుర్దశి', care_h: 'శివరాత్రి రోజు జాగ్రత్త!', chandra: 'చంద్రాష్టమం', rahu: 'రాహు కాలం', comment: 'ఈ శివరాత్రి ఏ గుడికి వెళ్తున్నారు? కామెంట్‌లో చెప్పండి', free: 'ఉచితం:', tools: ['జాతకం', 'వివాహ పొంతన', 'పంచాంగం', 'శివరాత్రి సమయాలు'], note: 'సమయాలు హైదరాబాద్ IST', page: 'https://rasivani.com/festivals/te/maha-shivaratri/',
         title: 'మహా శివరాత్రి 2027 ఎప్పుడు? 6 మార్చి | నిశీధ కాలం సమయం @rasivani.telugu #mahashivaratri2027', tags: ['maha shivaratri 2027', 'మహా శివరాత్రి 2027', 'shivaratri 2027 date', 'శ్రీశైలం', 'om namah shivaya', 'rasivani'], hash: '#శివరాత్రి #ఓంనమఃశివాయ #RasiVani',
         desc: `మహా శివరాత్రి 2027: 6 మార్చి, శనివారం రాత్రి. బహుళ చతుర్దశి 6 మార్చి మధ్యాహ్నం 12:05 నుండి 7 మార్చి మధ్యాహ్నం 1:48 వరకు. నిశీధ కాలం (అర్ధరాత్రి పూజ): ${n} (హైదరాబాద్). చంద్రాష్టమం: ${d.chandra}.\n\nనాలుగు జాముల పూజ, ఉపవాస విధానం: {page}\nఉచిత జాతకం, వివాహ పొంతన: https://rasivani.com/te/\n\nఈ శివరాత్రి ఏ గుడికి వెళ్తున్నారు? కామెంట్‌లో చెప్పండి!\n{hash}`, pinned: 'శివరాత్రి జాగరణ చేస్తారా? కామెంట్‌లో "ఓం నమః శివాయ" రాయండి! సమయాలు: {page}' },
-      hi: { hook: 'महाशिवरात्रि 2027', sub: 'इस एक रात जागरण का क्या फल है?', label: 'महाशिवरात्रि', big: '6 मार्च, शनिवार की रात', l1: 'चतुर्दशी: 6 मार्च 12:05 से 7 मार्च 13:48 तक', l2: `निशीथ काल (आधी रात की पूजा): ${n}`, todo_h: 'शिवरात्रि पर क्या करें', todo: ['दिन भर व्रत रखें', 'चार प्रहर की पूजा, बेलपत्र और जल', 'रात जागरण, "ॐ नमः शिवाय" जाप'], why_l: 'शिवरात्रि क्यों?', why_b: 'शिव-पार्वती विवाह की रात', why1: 'अनंत ज्योतिर्लिंग के रूप में शिव प्रकट हुए', why2: 'फाल्गुन कृष्ण चतुर्दशी', care_h: 'शिवरात्रि पर सावधान!', chandra: 'चंद्राष्टम', rahu: 'राहु काल', comment: 'इस शिवरात्रि किस मंदिर जाएँगे? कमेंट में बताएँ', free: 'मुफ़्त:', tools: ['कुंडली', 'कुंडली मिलान', 'पंचांग', '2027 राशिफल'], note: 'समय दिल्ली IST', page: 'https://rasivani.com/hi/panchangam',
+      hi: { hook: 'महाशिवरात्रि 2027', sub: 'इस एक रात जागरण का क्या फल है?', label: 'महाशिवरात्रि', big: '6 मार्च, शनिवार की रात', l1: 'चतुर्दशी: 6 मार्च 12:05 से 7 मार्च 13:48 तक', l2: `निशीथ काल (आधी रात की पूजा): ${n}`, todo_h: 'शिवरात्रि पर क्या करें', todo: ['दिन भर व्रत रखें', 'चार प्रहर की पूजा, बेलपत्र और जल', 'रात जागरण, "ॐ नमः शिवाय" जाप'], why_l: 'शिवरात्रि क्यों?', why_b: 'शिव-पार्वती विवाह की रात', why1: 'अनंत ज्योतिर्लिंग के रूप में शिव प्रकट हुए', why2: 'फाल्गुन कृष्ण चतुर्दशी', care_h: 'शिवरात्रि पर सावधान!', chandra: 'चंद्राष्टम', rahu: 'राहु काल', comment: 'इस शिवरात्रि किस मंदिर जाएँगे? कमेंट में बताएँ', free: 'मुफ़्त:', tools: ['कुंडली', 'कुंडली मिलान', 'पंचांग', '2027 राशिफल'], note: 'समय दिल्ली IST', page: 'https://rasivani.com/festivals/hi/maha-shivratri/',
         title: 'महाशिवरात्रि 2027 कब है? 6 मार्च | निशीथ काल पूजा मुहूर्त @RasiVani-hindi #mahashivratri2027', tags: ['mahashivratri 2027', 'महाशिवरात्रि 2027', 'shivratri 2027 date', 'निशीथ काल', 'om namah shivay', 'rasivani'], hash: '#महाशिवरात्रि #ॐनमःशिवाय #RasiVani',
-        desc: `महाशिवरात्रि 2027: 6 मार्च, शनिवार की रात। फाल्गुन कृष्ण चतुर्दशी 6 मार्च दोपहर 12:05 से 7 मार्च दोपहर 1:48 तक। निशीथ काल पूजा: ${n} (दिल्ली)। चंद्राष्टम: ${d.chandra}।\n\nमुफ़्त पंचांग, राहु काल अपने शहर के लिए: https://rasivani.com/hi/panchangam\nमुफ़्त कुंडली और मिलान: https://rasivani.com/hi/\n2027 राशिफल: https://rasivani.com/rasi-palan-2027/hi/\n\nइस शिवरात्रि किस मंदिर जाएँगे? कमेंट में बताएँ!\n{hash}`, pinned: 'शिवरात्रि पर जागरण करेंगे? कमेंट में "ॐ नमः शिवाय" लिखें! पंचांग: https://rasivani.com/hi/panchangam' }
+        desc: `महाशिवरात्रि 2027: 6 मार्च, शनिवार की रात। फाल्गुन कृष्ण चतुर्दशी 6 मार्च दोपहर 12:05 से 7 मार्च दोपहर 1:48 तक। निशीथ काल पूजा: ${n} (दिल्ली)। चंद्राष्टम: ${d.chandra}।\n\nचार प्रहर पूजा समय, व्रत पारण, राशि अनुसार उपाय: {page}\nमुफ़्त कुंडली और मिलान: https://rasivani.com/hi/\n2027 राशिफल: https://rasivani.com/rasi-palan-2027/hi/\n\nइस शिवरात्रि किस मंदिर जाएँगे? कमेंट में बताएँ!\n{hash}`, pinned: 'शिवरात्रि पर जागरण करेंगे? कमेंट में "ॐ नमः शिवाय" लिखें! पूजा समय: {page}' }
     }[lang];
     return { lang, art: 'lingam', hues: [230, 265, 300], bpm: 92, fest, page: L.page, scenes: [
       { type: 'hook', dur: 2.4, title: L.hook, sub: L.sub },
@@ -85,6 +87,36 @@ function spec(key) {
       { type: 'care', dur: 4.4, h: L.care_h, rows: [[L.chandra, d.chandra], [L.rahu, d.rahu, city]] },
       { type: 'end', dur: 3.5, comment: L.comment, free: L.free, tools: L.tools, note: L.note },
       { type: 'loop', dur: 0.7, title: L.hook }], ...L };
+  }
+  if (fest === 'holi') {
+    const d = day('hi', '2027-03-22'), h = hiFest().holi;
+    return { lang, art: 'holika', hues: [315, 350, 25], bpm: 128, fest, page: 'https://rasivani.com/festivals/hi/holi/', scenes: [
+      { type: 'hook', dur: 2.4, title: 'होली 2027', sub: 'होलिका दहन 21 को या 22 को? सही तारीख देखें' },
+      { type: 'info', dur: 4.6, label: 'होलिका दहन', big: '22 मार्च, सोमवार शाम', lines: [`प्रदोष काल मुहूर्त: ${h.rows.dahan.split(', ')[1]}`, 'भद्रा 22 मार्च सुबह 5:19 पर खत्म'] },
+      { type: 'info', dur: 4.0, label: 'रंगवाली होली', big: '23 मार्च, मंगलवार', lines: ['फाल्गुन पूर्णिमा: 21 मार्च शाम 6:23 से 22 मार्च शाम 4:15', 'अगले दिन चैत्र कृष्ण प्रतिपदा पर रंग'] },
+      { type: 'todo', dur: 6.0, h: 'होलिका दहन पर क्या करें', items: ['कच्चा सूत लपेटकर 7 परिक्रमा', 'गेहूं की बालियां भूनकर प्रसाद', 'अगली सुबह होलिका की राख का तिलक'] },
+      { type: 'care', dur: 4.0, h: 'होलिका दहन पर सावधान!', rows: [['भद्रा में दहन नहीं', 'सुबह 5:19 तक'], ['चंद्राष्टम', d.chandra]] },
+      { type: 'end', dur: 3.5, comment: 'आपकी राशि का होली रंग कौन सा? कमेंट में बताएँ', free: 'मुफ़्त:', tools: ['कुंडली', 'कुंडली मिलान', 'पंचांग', 'होली मुहूर्त'], note: 'समय दिल्ली IST' },
+      { type: 'loop', dur: 0.7, title: 'होली 2027' }],
+      title: 'होली 2027 कब है? होलिका दहन 22 मार्च, रंगवाली होली 23 मार्च | मुहूर्त @RasiVani-hindi #holi2027',
+      tags: ['holi 2027', 'होली 2027', 'holika dahan 2027', 'होलिका दहन मुहूर्त', 'holi kab hai', 'rasivani'], hash: '#होली2027 #होलिकादहन #RasiVani',
+      desc: `होली 2027: होलिका दहन सोमवार 22 मार्च की शाम, रंगवाली होली (धुलेंडी) मंगलवार 23 मार्च को। फाल्गुन पूर्णिमा 21 मार्च शाम 6:23 से 22 मार्च शाम 4:15 तक। भद्रा 22 मार्च सुबह 5:19 पर खत्म, प्रदोष काल मुहूर्त ${h.rows.dahan.split(', ')[1]} (दिल्ली)। चंद्राष्टम: ${d.chandra}।\n\nराशि अनुसार होली का शुभ रंग, दहन की विधि: {page}\nमुफ़्त कुंडली और मिलान: https://rasivani.com/hi/\n2027 राशिफल: https://rasivani.com/rasi-palan-2027/hi/\n\nआपकी राशि का होली रंग कौन सा है? कमेंट में बताएँ!\n{hash}`,
+      pinned: 'होलिका दहन 22 मार्च की शाम है, 21 की नहीं! आपकी राशि का शुभ रंग यहाँ देखें: {page}' };
+  }
+  if (fest === 'chaitra-navratri') {
+    const n = hiFest()['chaitra-navratri'];
+    return { lang, art: 'kalash', hues: [345, 10, 32], bpm: 100, fest, page: 'https://rasivani.com/festivals/hi/chaitra-navratri/', scenes: [
+      { type: 'hook', dur: 2.4, title: 'चैत्र नवरात्रि 2027', sub: 'घटस्थापना का सही समय क्या है?' },
+      { type: 'info', dur: 4.6, label: 'चैत्र नवरात्रि', big: '7 से 15 अप्रैल', lines: [`घटस्थापना मुहूर्त: ${n.rows.ghata.split(', ')[1]}`, 'प्रतिपदा: 7 अप्रैल सुबह 5:22 से 8 अप्रैल सुबह 4:30'] },
+      { type: 'todo', dur: 6.0, h: 'घटस्थापना कैसे करें', items: ['मिट्टी के पात्र में जौ बोएं', 'जल भरा कलश, आम के पत्ते, नारियल', 'अखंड ज्योति जलाएं, सप्तशती पाठ'] },
+      { type: 'info', dur: 4.4, label: 'खास दिन', big: '14 अष्टमी, 15 राम नवमी', lines: ['दुर्गा अष्टमी: बुधवार 14 अप्रैल, कन्या पूजन', `राम नवमी मध्याह्न पूजा: ${n.rows.madhya}`] },
+      { type: 'care', dur: 4.0, h: 'घटस्थापना पर सावधान!', rows: [['राहु काल में स्थापना नहीं', n.rows.rahu.replace(/दोपहर /g, ''), CITY.hi[2]]] },
+      { type: 'end', dur: 3.5, comment: 'आप नौ दिन का व्रत रखेंगे? कमेंट में बताएँ', free: 'मुफ़्त:', tools: ['कुंडली', 'कुंडली मिलान', 'पंचांग', 'नवरात्रि मुहूर्त'], note: 'समय दिल्ली IST' },
+      { type: 'loop', dur: 0.7, title: 'चैत्र नवरात्रि 2027' }],
+      title: 'चैत्र नवरात्रि 2027 कब से? 7 अप्रैल | घटस्थापना मुहूर्त, राम नवमी @RasiVani-hindi #navratri2027',
+      tags: ['chaitra navratri 2027', 'चैत्र नवरात्रि 2027', 'ghatasthapana muhurat 2027', 'राम नवमी 2027', 'navratri kab hai', 'rasivani'], hash: '#चैत्रनवरात्रि #घटस्थापना #RasiVani',
+      desc: `चैत्र नवरात्रि 2027: बुधवार 7 अप्रैल से गुरुवार 15 अप्रैल (राम नवमी) तक। प्रतिपदा 7 अप्रैल सुबह 5:22 से 8 अप्रैल सुबह 4:30 तक। घटस्थापना मुहूर्त ${n.rows.ghata.split(', ')[1]}, राहु काल ${n.rows.rahu} में स्थापना न करें (दिल्ली)। दुर्गा अष्टमी 14 अप्रैल, राम नवमी मध्याह्न पूजा ${n.rows.madhya}।\n\nनौ दिन, नौ देवियां और राशि अनुसार उपाय: {page}\nमुफ़्त कुंडली और मिलान: https://rasivani.com/hi/\n2027 राशिफल: https://rasivani.com/rasi-palan-2027/hi/\n\nआप नौ दिन का व्रत रखेंगे? कमेंट में बताएँ!\n{hash}`,
+      pinned: 'घटस्थापना 7 अप्रैल सुबह, राहु काल से पहले! नौ दिनों की पूरी तालिका: {page}' };
   }
   // new years: Ugadi (te), Tamil Puthandu (ta)
   const best = yearBest(lang);
@@ -125,6 +157,10 @@ for (const key of KEYS) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await page.goto(pathToFileURL(join(HERE, 'festival-short.html')).href);
   const dur = await page.evaluate((s) => window.setup(s), { font: FONT[S.lang], art: S.art, hues: S.hues, scenes: S.scenes });
+  if (process.env.PREVIEW) { // one still per scene (middle) instead of a render: PREVIEW=1 node ... <outDir> <key>
+    let t0 = 0; for (const [i, sc] of S.scenes.entries()) { const url = await page.evaluate((t) => window.draw(t), t0 + sc.dur * 0.7); writeFileSync(join(dir, `preview-${i}.jpg`), Buffer.from(url.split(',')[1], 'base64')); t0 += sc.dur; }
+    await page.close(); console.log(key, 'preview', dur.toFixed(1)); continue;
+  }
   const silent = join(dir, 'video-silent.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(FPS), silent]);
   for (let f = 0; f < Math.round(FPS * dur); f++) {
