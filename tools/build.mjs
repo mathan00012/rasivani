@@ -14,7 +14,7 @@ export const SITE = {
   email: 'hello@rasivani.com',
   seller: 'RasiVani (a unit of Krishna WB &amp; Digi House)',                    // business name shown on Contact/Terms/Refund pages (Razorpay and Indian e-commerce rules need it)
   address: 'Ambur, Tamil Nadu 635808, India',          // a real inbox you read (AdSense and Play Store require contact info)
-  gaId: '',                             // Google Analytics 4 Measurement ID, e.g. 'G-ABC123XYZ9': paste it and run `node tools/daily.mjs` (adds js/analytics.js to every page and updates the privacy page)
+  gaId: 'G-D1GRN58S7C',                             // Google Analytics 4 Measurement ID, e.g. 'G-ABC123XYZ9': paste it and run `node tools/daily.mjs` (adds js/analytics.js to every page and updates the privacy page)
   adsenseClient: '',                    // e.g. 'ca-pub-1234567890123456': paste it right after AdSense sign-up, before "Request review" (adds the meta tag, ad script and ads.txt line)
   updated: '2026-12-07',
   // YouTube channel per language: paste each new channel's address here; a language left empty uses the main channel.
