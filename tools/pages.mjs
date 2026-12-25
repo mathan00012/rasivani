@@ -341,15 +341,35 @@ function ugadi(Y, lang) {
   if (!sp) return null;
   return { day: C.observedDay(sp, ...CITY[lang]), rows: { pratipada: sp }, year: Y + 1 };
 }
+function thaiPoosam(Y, lang) {
+  // Tamil: the day in Thai (Sun in Makara) when the Pushya star holds at local noon
+  const sp = C.nakSpans(C.dayStart(`${Y + 1}-01-05`), C.dayStart(`${Y + 1}-02-20`), [7]).find((s) => C.at((s.start + s.end) / 2).sunRasi === 9);
+  if (!sp) return null;
+  let day = null;
+  for (let ms = C.dayStart(C.istParts(sp.start).iso); ms < sp.end && !day; ms += DAY) { const iso = C.istParts(ms).iso, noon = C.dayStart(iso) + 12 * H; if (noon >= sp.start && noon < sp.end) day = iso; }
+  day = day || C.istParts(sp.start).iso;
+  const pm = C.tithiSpans(C.dayStart(day) - 3 * DAY, C.dayStart(day) + 3 * DAY, [14])[0];
+  return { day, rows: { pushya: sp, pournami: pm }, year: Y + 1 };
+}
+function shivaratri(Y, lang) {
+  // Krishna chaturdashi of amanta Magha (Tamil Masi), kept on the night it holds at nishita (the 8th of 15 night muhurtas)
+  const sp = C.tithiSpans(C.dayStart(`${Y + 1}-01-25`), C.dayStart(`${Y + 1}-03-31`), [28]).find((s) => { const lm = C.lunarMonth((s.start + s.end) / 2); return lm.index === 10 && !lm.adhika; });
+  if (!sp) return null;
+  const nishita = (iso) => { const a = C.sun(iso, ...CITY[lang]), b = C.sun(addIso(iso, 1), ...CITY[lang]); const set = C.dayStart(iso) + (a.set ?? 18) * H, rise = C.dayStart(addIso(iso, 1)) + (b.rise ?? 6) * H, m = (rise - set) / 15; return { start: set + 7 * m, end: set + 8 * m }; };
+  let day = null;
+  for (let ms = C.dayStart(C.istParts(sp.start).iso) - DAY; ms < sp.end && !day; ms += DAY) { const iso = C.istParts(ms).iso, n = nishita(iso), mid = (n.start + n.end) / 2; if (mid >= sp.start && mid < sp.end) day = iso; }
+  day = day || C.istParts(sp.start).iso;
+  return { day, rows: { chaturdashi: sp, nishita: nishita(day), parana: addIso(day, 1) }, year: Y + 1 };
+}
 const FESTS = {
-  ta: [['karthigai-deepam', karthigai], ['vaikunta-ekadasi', vaikunta], ['pongal', makara], ['tamil-puthandu', puthandu]],
-  te: [['karthika-pournami', karthikaPournami], ['vaikunta-ekadasi', vaikunta], ['sankranti', makara], ['ugadi', ugadi]]
+  ta: [['karthigai-deepam', karthigai], ['vaikunta-ekadasi', vaikunta], ['pongal', makara], ['thai-poosam', thaiPoosam], ['maha-shivaratri', shivaratri], ['tamil-puthandu', puthandu]],
+  te: [['karthika-pournami', karthikaPournami], ['vaikunta-ekadasi', vaikunta], ['sankranti', makara], ['maha-shivaratri', shivaratri], ['ugadi', ugadi]]
 };
-const FEST_PAIR = { 'karthigai-deepam': 'karthika-pournami', 'karthika-pournami': 'karthigai-deepam', pongal: 'sankranti', sankranti: 'pongal', 'vaikunta-ekadasi': 'vaikunta-ekadasi', 'tamil-puthandu': 'none', ugadi: 'none' };
+const FEST_PAIR = { 'karthigai-deepam': 'karthika-pournami', 'karthika-pournami': 'karthigai-deepam', pongal: 'sankranti', sankranti: 'pongal', 'vaikunta-ekadasi': 'vaikunta-ekadasi', 'tamil-puthandu': 'none', ugadi: 'none', 'thai-poosam': 'none', 'maha-shivaratri': 'maha-shivaratri' };
 // Name of the big festival on an ISO day, for the first second of the daily Shorts (null if none)
 const FEST_NAME = {
-  ta: { 'karthigai-deepam': 'கார்த்திகை தீபம்', 'vaikunta-ekadasi': 'வைகுண்ட ஏகாதசி', pongal: 'தை பொங்கல்', 'tamil-puthandu': 'தமிழ்ப் புத்தாண்டு' },
-  te: { 'karthika-pournami': 'కార్తీక పౌర్ణమి', 'vaikunta-ekadasi': 'వైకుంఠ ఏకాదశి', sankranti: 'మకర సంక్రాంతి', ugadi: 'ఉగాది' },
+  ta: { 'karthigai-deepam': 'கார்த்திகை தீபம்', 'vaikunta-ekadasi': 'வைகுண்ட ஏகாதசி', pongal: 'தை பொங்கல்', 'thai-poosam': 'தைப்பூசம்', 'maha-shivaratri': 'மகா சிவராத்திரி', 'tamil-puthandu': 'தமிழ்ப் புத்தாண்டு' },
+  te: { 'karthika-pournami': 'కార్తీక పౌర్ణమి', 'vaikunta-ekadasi': 'వైకుంఠ ఏకాదశి', sankranti: 'మకర సంక్రాంతి', 'maha-shivaratri': 'మహా శివరాత్రి', ugadi: 'ఉగాది' },
   hi: { 'vaikunta-ekadasi': 'वैकुंठ एकादशी', sankranti: 'मकर संक्रांति' }
 };
 const festCache = new Map();
