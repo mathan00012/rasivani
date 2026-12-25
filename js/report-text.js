@@ -13,14 +13,18 @@
     naming: { price: 49, v3: true, baby: true, sections: ['babycard', 'letters', 'names', 'namerules', 'sky', 'deity', 'birthday', 'starnature', 'method'] },
     jobs: { price: 49, v3: true, sections: ['jobcard', 'exam', 'career', 'pjobs', 'tara', 'transit', 'dashanow', 'remedies', 'method'] },
     abroad: { price: 49, v3: true, sections: ['abroadcard', 'abroad', 'pabroad', 'home', 'birthday', 'transit', 'dashanow', 'remedies', 'method'] },
+    // v5: Personal Muhurtham Planner (engine + sections in js/muhurtham.js, text in js/rt5/<lang>.js). A second person is optional.
+    muhurtham: { price: 49, v5: true, muh: true, opt2: true, sections: ['muhcard', 'muhhow', 'muh_wed', 'muh_home', 'muh_biz', 'muh_job', 'muh_vehicle', 'muh_land', 'muh_baby', 'muh_study', 'muh_travel', 'muhcare', 'muhuse', 'method'] },
     complete: { price: 99, sections: ['summary', 'basics', 'planets', 'personality', 'education', 'career', 'pcareer', 'money', 'pmoney', 'marriage', 'mangal', 'rk', 'match', 'pmarriage', 'health', 'yogas', 'transit', 'year12', 'dasha', 'remedies', 'lucky', 'method'] }
   };
   const V2_SECTIONS = ['basics', 'planets', 'year12'];
   // Sections that share one "source / today / science" box
-  const NOTE_KEY = { pcareer: 'dasha', pmoney: 'dasha', pmarriage: 'dasha', dashanow: 'dasha' };
+  const NOTE_KEY = { pcareer: 'dasha', pmoney: 'dasha', pmarriage: 'dasha', dashanow: 'dasha',
+    muh_wed: 'muhev', muh_home: 'muhev', muh_biz: 'muhev', muh_job: 'muhev', muh_vehicle: 'muhev', muh_land: 'muhev', muh_baby: 'muhev', muh_study: 'muhev', muh_travel: 'muhev' };
   const hasV2 = (lang) => !!(root.RT && root.RT[lang] && root.RT[lang].v2);
   const hasV3 = (lang) => !!(root.RT && root.RT[lang] && root.RT[lang].v3);
-  const productsFor = (lang) => Object.keys(PRODUCTS).filter((k) => (!PRODUCTS[k].v2 || hasV2(lang)) && (!PRODUCTS[k].v3 || hasV3(lang)));
+  const hasV5 = (lang) => !!(root.RT && root.RT[lang] && root.RT[lang].v5);
+  const productsFor = (lang) => Object.keys(PRODUCTS).filter((k) => (!PRODUCTS[k].v2 || hasV2(lang)) && (!PRODUCTS[k].v3 || hasV3(lang)) && (!PRODUCTS[k].v5 || hasV5(lang)));
   const sectionsFor = (product, lang) => PRODUCTS[product].sections.filter((k) => hasV2(lang) || !V2_SECTIONS.includes(k));
   const SEC_TITLE = { summary: 'sec_summary', personality: 'sec_personality', education: 'sec_education', career: 'sec_career', pcareer: 'sec_pcareer', money: 'sec_money', pmoney: 'sec_pmoney',
     marriage: 'sec_marriage', mangal: 'sec_mangal', rk: 'sec_rk', match: 'sec_match', pmarriage: 'sec_pmarriage', health: 'sec_health', yogas: 'sec_yogas', transit: 'sec_transit',
@@ -267,6 +271,7 @@
       jupiter: () => s('tk_jup', { sign: TT.rasi[T.jupRasi], house: hn(T.jupHouse) }),
       saturn: () => (T.sade.phase && T.sade.end ? s('tk_sade', { end: date(T.sade.end) }) : s('tk_sade_no', { house: hn(T.sade.satHouse) }))
     };
+    if (product === 'muhurtham') return root.Muhurtham ? root.Muhurtham.take(f, meta, x) : [];
     return (TAKE[product] || []).map((k) => make[k]());
   }
   function cover(f, meta, product, secs, locked, x) {
@@ -297,7 +302,7 @@
       <p class="muted">${esc(s('r_generated', { date: date(meta.now || new Date()) }))}</p></header>`;
     const secs = sectionsFor(product, lang);
     const body = secs.map((k, i) => {
-      const open = !locked || i === 0 || k === 'summary' || k === 'basics';
+      const open = !locked || i === 0 || k === 'summary' || k === 'basics' || k === 'muhhow';
       const title = `<h3><span class="rep-n">${i + 1}</span>${esc(s(SEC_TITLE[k] || 'sec_' + k))}</h3>`;
       const plain = k === 'summary' || k === 'method' || k === 'basics' || /card$/.test(k);
       if (open) return `<section class="rep-sec" data-sec="${k}">${title}${plain ? section(k, f, meta, x) : bulletize(section(k, f, meta, x), x)}${plain && k !== 'basics' ? '' : notes(k, x)}</section>`;
@@ -319,5 +324,5 @@
     return plus || s('locked');
   }
 
-  root.ReportText = { PRODUCTS, SEC_TITLE, render, make, section, productsFor, sectionsFor, hasV2, hasV3, houseBlock, periodTable, esc };
+  root.ReportText = { PRODUCTS, SEC_TITLE, render, make, section, productsFor, sectionsFor, hasV2, hasV3, hasV5, houseBlock, periodTable, esc };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,73 @@
+/* Report text for the Personal Muhurtham Planner: English. Merged into window.RT.en.
+   Each js/rt5/<lang>.js has the same keys; a missing key falls back to English. */
+Object.assign((window.RT = window.RT || {}).en = window.RT.en || {}, {
+  v5: true,
+  title_muhurtham: 'Muhurtham Planner: Your Good Dates',
+  desc_muhurtham: 'Good dates and clock times for 9 life events in the next 6 months (marriage, housewarming, business, new job, vehicle, property, baby ceremonies, studies, travel), checked against your own birth star. Add a second person to check both stars.',
+  pages_muhurtham: '14 sections',
+  muh_head: 'Where will the events take place?',
+  muh_note: 'Sunrise and Rahu kalam change from city to city, so the clock times are worked out for this place. It can be different from the place of birth.',
+  muh_place_label: 'City of the event',
+  muh_two: 'Add a second person (bride and groom, or husband and wife). Dates are listed only if they suit both stars.',
+  // ---- section titles ----
+  sec_muhcard: 'Your good dates at a glance', sec_muhhow: 'How every date was checked',
+  sec_muh_wed: 'Marriage and engagement', sec_muh_home: 'Housewarming (griha pravesam)', sec_muh_biz: 'Opening a business or shop', sec_muh_job: 'Joining a new job',
+  sec_muh_vehicle: 'Vehicle, gold and big purchases', sec_muh_land: 'Land, flat and registration', sec_muh_baby: 'Baby ceremonies', sec_muh_study: 'Starting studies and learning',
+  sec_muh_travel: 'Long journeys and moving', sec_muhcare: 'Days to keep light (Chandrashtama)', sec_muhuse: 'How to use these dates',
+  // ---- labels ----
+  lb_evplace: 'Times worked out for', lb_period: 'Dates checked',
+  th_time: 'Good time', th_startithi: 'Star · Tithi', th_rating: 'Strength',
+  mh_count: '{n} good dates', mh_total: 'In all, {n} good dates were found across the nine events. Every one passes all the rules in the next section.',
+  // ---- at a glance / method ----
+  mh_hook: 'Most calendars print the same “good days” for everyone. A real muhurtham is personal: the same day can be friendly for one birth star and unfriendly for another. This planner checked every day of the next six months against your own star.',
+  mh_hook2: 'For a wedding or a home you share, the day must suit both of you. This planner checked every day of the next six months against both birth stars, and lists a date only when it is friendly for both.',
+  mhw_hook: 'Each date below had to pass every one of these checks, the way a family priest would check it with a panchangam.',
+  mhw_1: 'The five limbs of the panchangam: tithi, weekday, star, yoga and karana. Rikta tithis (Chaturthi, Navami, Chaturdashi), Amavasya, Vishti karana (Bhadra) and the Vyatipata and Vaidhriti yogas are never used.',
+  mhw_2: 'Each event has its own list of suitable stars and weekdays, from muhurta texts such as Muhurta Chintamani.',
+  mhw_3: 'Tara bala: counted from your birth star, the day’s star must be Sampat, Kshema, Sadhana, Mitra or Parama Mitra tara.',
+  mhw_3b: 'Tara bala: counted from each person’s birth star, the day’s star must be Sampat, Kshema, Sadhana, Mitra or Parama Mitra tara for both of you.',
+  mhw_4: 'Chandra bala: days when the Moon is in the 8th sign from the Moon sign at birth (Chandrashtama) are left out.',
+  mhw_5: 'Clock time: the panchangam was checked every 15 minutes from sunrise to sunset, and Rahu kalam, Yamagandam and Gulika kalam were cut out. The longest clean stretch of at least one hour is shown.',
+  mhw_6: 'Weddings and housewarmings: the months most families avoid are left out (Sun in Karka, the Tamil month Aadi, and Dhanu, Margazhi; for housewarming also Kanya, Purattasi), and so are the weeks when Jupiter or Venus is combust, too close to the Sun to be seen.',
+  mhw_stars: 'Strength: ★★★ marks the strongest days (a favourite tara, a friendly Moon, a waxing Moon and a long clean window). ★☆☆ days still pass every rule.',
+  mh_tz: 'All times are local clock time at {place}.',
+  // ---- events ----
+  ev_wed: 'For the wedding, the engagement (nichayathartham) and the first rituals of a marriage.',
+  ev_home: 'For a housewarming, moving into a new home, or the bhoomi puja before building.',
+  ev_biz: 'For opening a shop or office, starting a business or signing a partnership.',
+  ev_job: 'For joining a new job, accepting an offer or the first day in a new role.',
+  ev_vehicle: 'For buying or taking delivery of a vehicle, gold, or a large item for the home.',
+  ev_land: 'For buying land or a flat, paying the advance or the registration.',
+  ev_baby: 'For naming (namakaranam), the first rice (annaprasanam), ear piercing and the first temple visit.',
+  ev_study: 'For starting school or a course, Vidyarambham, beginning exam preparation, music or dance.',
+  ev_travel: 'For starting a long journey or pilgrimage, or moving to another city or country.',
+  mh_none: 'No date in the next six months passes every rule for this event with your star. This happens. Ask your family priest for the best available day, or open this report again later: the dates move forward with today’s date.',
+  mh_more: '{n} dates passed every rule; the {k} strongest are shown above, in date order.',
+  mh_all: 'All {n} dates that passed every rule are shown.',
+  mh_por: 'Your star porutham score as a couple is {score} out of 10. The Couple Match Report explains each of the ten poruthams.',
+  mh_babynote: 'For baby ceremonies, tradition checks the baby’s own star. Enter the baby’s birth details to get these dates for the baby.',
+  // ---- care days ----
+  mc_hook: 'For about two and a half days each month, the Moon passes the 8th sign from your Moon sign. Tradition calls these Chandrashtama days and keeps them for routine work, not new beginnings. They are already left out of every list above.',
+  mc_tip: 'Nothing bad is predicted on these days. Many families simply avoid starting big things, signing papers or having arguments on them.',
+  // ---- how to use ----
+  mu_hook: 'A good date is where planning starts, not where it ends.',
+  mu_1: 'Pick two or three dates from the lists that suit work leave, the hall and the family.',
+  mu_2: 'Show them to your family priest or astrologer. For a wedding or housewarming they will also fix the exact lagna (rising sign) for the ceremony, which needs the exact minute and place.',
+  mu_3: 'Almanacs differ a little between regions: the star lists, which months to avoid (North Indian families also avoid Sun in Meena, Kharmas), and sunrise rules. If your family follows a particular almanac, its view comes first.',
+  mu_4: 'Open this report again on the same phone, or with your payment ID, at any time: the planner always shows the six months from that day.',
+  mu_5: 'A good date helps people feel calm and ready. It does not guarantee an outcome; preparation, consent and care do.',
+  // ---- teasers and takeaways ----
+  teaser_muh: '{n} good dates found in the next 6 months ({k} of the strongest kind)',
+  teaser_muhcare: '{n} short care periods found in the next 6 months',
+  tk_muh: '{ev}: strongest date {date}, {day}, {time}.', tk_muh_none: '{ev}: no date passes every rule in these six months.',
+  // ---- source / today / science notes ----
+  src_muhhow: 'Muhurta Chintamani (Daivajna Rama, 1600 CE) for tithi, yoga, karana and tara bala; chandra bala from the Moon’s gochara rules; Rahu kalam, Yamagandam and Gulika from the eight-part division of daytime used in South Indian almanacs. Positions use the Lahiri ayanamsa.',
+  now_muhhow: 'Families today mostly use a muhurtham to choose between dates that already work for everyone. This planner makes that shortlist in seconds instead of an evening with an almanac.',
+  sci_muhhow: 'Tithi, star, yoga, sunrise and the kalams are exact astronomy. That some moments are luckier than others is tradition, not science.',
+  src_muhev: 'Star and weekday lists for each event follow Muhurta Chintamani (chapters on marriage, griha pravesha, journeys and samskaras) as used in Tamil, Telugu, Kannada and Kerala almanacs.',
+  now_muhev: 'Every listed date passes all the rules, so pick the one that fits real life best: leave, travel, hall bookings and the people who must be there.',
+  sci_muhev: 'The dates and times are exact astronomy. Their effect is a matter of belief.',
+  src_muhcare: 'Chandrashtama from the Moon’s transit (gochara) rules in Phaladeepika and long almanac practice.',
+  now_muhcare: 'Use these days for rest and routine work.',
+  sci_muhcare: 'The Moon’s position is exact; the meaning given to it is tradition.'
+});

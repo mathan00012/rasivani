@@ -269,8 +269,8 @@ const prose = (file, title, html) => write(file, layout({ page: 'info', file, ti
 
 // ---- Paid in-depth reports ----
 // Keep prices in step with lib/rv-pay.js (PRICES) and js/report-text.js (PRODUCTS)
-const NEW_PRODUCTS = ['couple', 'star', 'naming', 'jobs', 'abroad'];
-const PRODUCT_CARDS = [['complete', 99], ['couple', 99], ['star', 49], ['birth', 49], ['career', 49], ['jobs', 49], ['marriage', 49], ['naming', 49], ['abroad', 49]].map(([k, price]) => `
+const NEW_PRODUCTS = ['muhurtham', 'couple', 'star', 'naming', 'jobs', 'abroad'];
+const PRODUCT_CARDS = [['complete', 99], ['muhurtham', 49], ['couple', 99], ['star', 49], ['birth', 49], ['career', 49], ['jobs', 49], ['marriage', 49], ['naming', 49], ['abroad', 49]].map(([k, price]) => `
     <button type="button" class="prod${k === 'complete' ? ' prod-best' : ''}" role="radio" aria-checked="false" data-product="${k}">
       ${k === 'complete' ? '<span class="prod-badge" data-rt="best_value"></span>' : NEW_PRODUCTS.includes(k) ? `<span class="prod-badge prod-new" data-rt="${k === 'couple' ? 'badge_two' : 'badge_new'}"></span>` : ''}
       <span class="prod-title" data-rt="title_${k}"></span>
@@ -279,8 +279,8 @@ const PRODUCT_CARDS = [['complete', 99], ['couple', 99], ['star', 49], ['birth',
     </button>`).join('');
 write('reports.html', layout({
   page: 'reports', file: 'reports.html',
-  title: 'Horoscope Reports from ₹49: Couple Match, Baby Names, Career, Marriage, Birth Star | RasiVani',
-  description: 'Horoscope reports in Tamil, Telugu, Kannada, Malayalam, Hindi and English: couple porutham with reasons, baby names by star, job and exam timing, abroad and NRI, birth star secrets, career, marriage and Mangal dosha. Free preview, PDF by email.',
+  title: 'Horoscope Reports from ₹49: Muhurtham Dates, Couple Match, Baby Names, Career, Marriage | RasiVani',
+  description: 'Horoscope reports in Tamil, Telugu, Kannada, Malayalam, Hindi and English: personal muhurtham dates for marriage, housewarming and 7 more events, couple porutham with reasons, baby names by star, job and exam timing, abroad and NRI, birth star secrets, career, marriage and Mangal dosha. Free preview, PDF by email.',
   head: `<link rel="stylesheet" href="${asset('css/reports.css')}">`,
   body: `<div id="rep-app" class="prose" hidden><p data-rt="app_note"></p></div>
 <div id="rep-main">
@@ -302,6 +302,11 @@ write('reports.html', layout({
   </div>
   <div id="rep-place"></div>
   <p class="note" id="rep-baby-note" data-rt="baby_note" hidden></p>
+  <fieldset id="rep-muh" class="rep-partner" hidden><legend data-rt="muh_head"></legend>
+    <p class="note" data-rt="muh_note"></p>
+    <div id="rep-place3"></div>
+    <label class="rep-consent"><input id="r-two" type="checkbox"> <span data-rt="muh_two"></span></label>
+  </fieldset>
   <fieldset id="rep-partner" class="rep-partner" hidden><legend data-rt="partner_head"></legend>
     <p class="note" data-rt="couple_note"></p>
     <div class="field"><label for="r2-name" data-rt="partner_name"></label><input id="r2-name" autocomplete="off"></div>
