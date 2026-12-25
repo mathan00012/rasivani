@@ -14,6 +14,7 @@ export const SITE = {
   email: 'hello@rasivani.com',
   seller: 'RasiVani (a unit of Krishna WB &amp; Digi House)',                    // business name shown on Contact/Terms/Refund pages (Razorpay and Indian e-commerce rules need it)
   address: 'Ambur, Tamil Nadu 635808, India',          // a real inbox you read (AdSense and Play Store require contact info)
+  gaId: '',                             // Google Analytics 4 Measurement ID, e.g. 'G-ABC123XYZ9': paste it and run `node tools/daily.mjs` (adds js/analytics.js to every page and updates the privacy page)
   adsenseClient: '',                    // e.g. 'ca-pub-1234567890123456': paste it right after AdSense sign-up, before "Request review" (adds the meta tag, ad script and ads.txt line)
   updated: '2026-12-07',
   // YouTube channel per language: paste each new channel's address here; a language left empty uses the main channel.
@@ -52,6 +53,9 @@ export const LANG_CODES = I18N.LANGS.map((l) => l.code);
 const ADS_OFF_LANGS = ['or'];
 export const adsenseHead = (lang) => SITE.adsenseClient
   ? `\n<meta name="google-adsense-account" content="${SITE.adsenseClient}">${ADS_OFF_LANGS.includes(lang) ? '' : `\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}" crossorigin="anonymous"></script>`}` : '';
+// Google Analytics: one tag per page; js/analytics.js does the rest (consent, clean addresses, events). Pages that no
+// generator rewrites (old rasi palan days) are stamped by stampAnalytics() at the end of tools/daily.mjs.
+export const analyticsHead = () => SITE.gaId ? `\n<script async id="rv-ga" src="/${asset('js/analytics.js')}" data-ga="${SITE.gaId}"></script>` : '';
 // IndexNow lets Bing, Yandex, Seznam and Naver know the moment a page changes. The key is public by design.
 export const INDEXNOW_KEY = 'a7c3e91f5b2d4086b1e4f9c27d8a6e35';
 // The three tool pages get their own URL per language: /ta/, /ta/porutham, /ta/panchangam ...
@@ -157,7 +161,7 @@ export function layout({ page, file, title, description, body, scripts = true, b
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="${asset('css/style.css')}">
-${siteLd}${jsonld}${head}${adsense}
+${siteLd}${jsonld}${head}${adsense}${analyticsHead()}
 </head>
 <body data-page="${page}" data-lang="${lang}" data-support="${SITE.email}"${fixed ? ' data-fixed="1"' : ''}${langMap ? ` data-alt="${escAttr(JSON.stringify(langMap))}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
@@ -366,7 +370,7 @@ prose('about.html', 'About', `<h1>About ${SITE.name}</h1>
 <p>Astrology is a cultural and traditional practice. It is not a science, and nothing on this site is medical, financial, legal or relationship advice. For important decisions, talk to the people involved and to a qualified professional.</p>`);
 
 prose('privacy.html', 'Privacy policy', `<h1>Privacy policy</h1>
-<p>Last updated: ${SITE.updated}</p>
+<p>Last updated: 2026-12-25</p>
 <h2>Your birth details stay on your device</h2>
 <p>Names, dates, times and places you type are processed only in your browser. They are not sent to our servers or stored by us, except the short birth-data code needed for a paid report (see below). Your language, city and chart-style choices are saved in your browser’s local storage so the site remembers them; you can clear them at any time in your browser settings.</p>
 <p>Place search runs on our own offline list first. Only when it has few matches, when you tap “Search more places”, “Pick on map” or “Use my location” does your browser send the place name you typed, or the map point / your location’s coordinates, to OpenStreetMap services (Photon by komoot, Nominatim, and the OpenStreetMap map tiles) to find the place. Your location is asked for only when you tap “Use my location”, and is used only to fill the birth place box.</p>
@@ -379,8 +383,11 @@ prose('privacy.html', 'Privacy policy', `<h1>Privacy policy</h1>
 <h2>Advertising and cookies</h2>
 <p>This site may show ads from Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this and other websites. Google’s use of advertising cookies enables it and its partners to serve ads based on your visits to this site and/or other sites on the Internet. You can opt out of personalised advertising at <a href="https://www.google.com/settings/ads" rel="noopener">Google Ads Settings</a>, or opt out of some third-party vendors’ cookies at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>. Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from sites that use its services</a>.</p>
 <p>Visitors in the European Economic Area, the UK and Switzerland are shown a consent message (Google-certified CMP) before any personalised ads are served.</p>
-<h2>Analytics</h2>
-<p>We may use privacy-respecting, aggregate analytics to count visits. We do not sell personal data.</p>
+<h2 id="analytics">Analytics</h2>
+<p>Cloudflare Web Analytics counts visits without cookies and without identifying you.</p>${SITE.gaId ? `
+<p>We also use Google Analytics 4 to see which pages people read and which reports they open and buy, so we can improve the site. Google Analytics sets cookies (named _ga) and receives the page address, the page language, your browser and device type, an approximate location from your IP address (Google does not store the IP address itself) and, for reports, only the report type, price and payment reference. We cut names, birth dates, times, places, emails and phone numbers out of everything sent to Google, and Google’s advertising features (signals and ad personalisation) are turned off. Data is kept for up to 14 months. See <a href="https://policies.google.com/privacy" rel="noopener">Google’s privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses data from sites</a>.</p>
+<p>Visitors in the European Economic Area, the UK and Switzerland are asked first: until you tap Accept, no Google Analytics cookies are set. If your browser sends Global Privacy Control or Do Not Track, we treat it as Decline. You can change your choice here: <button type="button" class="btn-secondary" data-consent>Change analytics choice</button> or block it with the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics opt-out add-on</a>.</p>` : ''}
+<p>We do not sell personal data.</p>
 <h2>Children</h2>
 <p>This site is not directed to children under 13 and we do not knowingly collect their data.</p>
 <h2>Contact</h2>
