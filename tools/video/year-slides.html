@@ -86,6 +86,23 @@ window.draw = async (s) => {
       x.font = `700 ${44 * U}px sans-serif`; x.textAlign = 'right'; x.fillText('★'.repeat(v) + '☆'.repeat(5 - v), x0 + bw, y - 4 * U);
       y += 70 * U;
     }
+  } else if (s.kind === 'areas') { // peyarchi: label + one line per life area
+    y += 10 * U; y = text(s.title, cx, y, (land ? 64 : 62) * U, '#ffffff');
+    for (const [h, t] of s.items) {
+      y += (land ? 22 : 26) * U; y = text(h, cx, y, (land ? 42 : 44) * U, '#ffd77a');
+      y += 4 * U; y = text(t, cx, y, (land ? 40 : 42) * U, '#f4f1ff', 400, W * (land ? 0.7 : 0.84), 1.3);
+    }
+  } else if (s.kind === 'table') { // peyarchi: all 12 rasis, house before -> after, stars (landscape)
+    y += 10 * U; y = text(s.title, cx, y, 64 * U, '#ffffff'); y += 24 * U;
+    const half = Math.ceil(s.rows.length / 2), colW = W * 0.42, rh = 66 * U;
+    s.rows.forEach(([name, move, n], i) => {
+      const c0 = i < half ? cx - colW - 30 * U : cx + 30 * U, yy = y + (i % half) * rh;
+      x.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.10)'; x.fillRect(c0, yy, colW, rh - 8 * U);
+      x.textBaseline = 'middle'; x.font = `700 ${38 * U}px ${F}, sans-serif`; x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(name, c0 + 18 * U, yy + rh / 2 - 4 * U);
+      x.font = `400 ${32 * U}px ${F}, sans-serif`; x.fillStyle = '#c9c1ff'; x.textAlign = 'center'; x.fillText(move, c0 + colW * 0.5, yy + rh / 2 - 4 * U);
+      x.font = `700 ${32 * U}px sans-serif`; x.fillStyle = '#f5b82e'; x.textAlign = 'right'; x.fillText('★'.repeat(n) + '☆'.repeat(5 - n), c0 + colW - 18 * U, yy + rh / 2 - 4 * U);
+    });
+    x.textBaseline = 'top'; y += half * rh;
   } else if (s.kind === 'cta') {
     y += 60 * U; y = text(s.title, cx, y, 78 * U, '#ffffff'); y += 40 * U;
     y = text('rasivani.com', cx, y, 96 * U, '#f5b82e', 700); y += 50 * U;

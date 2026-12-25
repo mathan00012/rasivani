@@ -85,11 +85,11 @@ const alternates = (path) => YEAR_LANGS.map((l) => `\n<link rel="alternate" href
 const langMap = (path) => Object.fromEntries(YEAR_LANGS.map((l) => [l, path(l)]));
 function writePage(root, file, html) { mkdirSync(dirname(join(root, file)), { recursive: true }); writeFileSync(join(root, file), html); }
 
-function vars(p, lang, d) {
+export function vars(p, lang, d) {
   const U = P_TXT[lang], T = I18N.TERMS[lang];
   return { name: U.name[p.planet], alt: U.alt[p.planet], year: p.year, planet: T.planet[p.planet], from: T.rasi[d.from], to: T.rasi[d.to], date: dateText(lang, d.date) };
 }
-function rasiInfo(p, lang, d, r) {
+export function rasiInfo(p, lang, d, r) {
   const Y = YEAR_TXT[lang], U = P_TXT[lang];
   const hb = house(d.from, r), ha = house(d.to, r);
   const sb = SCORE[p.planet](hb), sa = SCORE[p.planet](ha);
@@ -97,7 +97,7 @@ function rasiInfo(p, lang, d, r) {
   return { hb, ha, sb, sa, v: verdictOf(sa), trend: sa > sb ? U.better : sa < sb ? U.worse : U.same, before: text(hb), after: text(ha), status: p.planet === 'saturn' ? Y.status[sadeOf(ha)] : '' };
 }
 
-function keyDateLines(p, lang, d) {
+export function keyDateLines(p, lang, d) {
   const U = P_TXT[lang], T = I18N.TERMS[lang], Y = YEAR_TXT[lang];
   const v = vars(p, lang, d);
   const lines = [fill(Y.event.ingress, { planet: v.planet, sign: v.to, date: v.date })];
