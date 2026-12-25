@@ -824,6 +824,10 @@ main > .crumbs a { color: var(--kumkum); text-decoration: underline; text-underl
 .tool-guide-more { font-weight: 600; margin: 24px 0 0; }
 /* Learn articles: long table cells (rasi star lists) wrap instead of scrolling sideways */
 .learn .table-wrap td { white-space: normal; line-height: 1.6; }
+.learn .table-wrap thead th { white-space: normal; }
+.learn .grid7 th, .learn .grid7 td { padding: 8px 7px; font-size: 13px; }
+.learn .grid7 tbody th { white-space: nowrap; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.learn .grid7 tbody tr:nth-child(even) th { background: var(--row-alt); }
 
 /* WhatsApp share buttons (tools/share.mjs) */
 .wa-row { margin: 8px 0 16px; }
