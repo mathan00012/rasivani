@@ -204,7 +204,8 @@
       const v = await api('/api/verify', Object.assign({ product: current.product, key: current.key }, p));
       const o = current.order;
       unlock(v);
-      track('purchase', v.product || current.product, Object.assign({ transaction_id: p.payment_id }, o && o.amount ? { value: o.amount / 100, currency: o.currency } : {}));
+      // transaction_id is a fresh random id (stops GA double counting); the real payment id never goes to analytics
+      track('purchase', v.product || current.product, Object.assign({ transaction_id: 'rv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }, o && o.amount ? { value: o.amount / 100, currency: o.currency } : {}));
       status(r('paid_ok', { email: current.email }));
       sendEmail(false);
     } catch (e) { status(r('recover_fail') + ' ' + r('payment_id') + ': ' + p.payment_id, true); }
