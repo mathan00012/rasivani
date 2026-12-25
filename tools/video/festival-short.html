@@ -1,0 +1,128 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;800&family=Noto+Sans+Telugu:wght@500;800&family=Noto+Sans+Devanagari:wght@500;800&family=Noto+Sans:wght@500;800&display=block">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Festival Short (1080x1920), drawn frame by frame from a list of scenes: window.setup(S), then window.draw(t) -> JPEG data URL.
+// S = { font, art: 'vel'|'lingam'|'toran', hue, scenes: [{ type, dur, ... }] }. Types: hook, info, todo, rasis, care, end, loop.
+const c = document.getElementById('c'), x = c.getContext('2d'), W = 1080, H = 1920;
+let S, F, starts = [];
+const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3));
+const pop = (k) => { k = Math.max(0, Math.min(1, k)); return k < 0.7 ? ease(k / 0.7) * 1.08 : 1.08 - 0.08 * ease((k - 0.7) / 0.3); };
+const SAFE_L = 70, SAFE_R = 930;
+function wrap(t, maxW) { const words = t.split(' '), lines = []; let cur = ''; for (const w of words) { const n = cur ? cur + ' ' + w : w; if (x.measureText(n).width > maxW && cur) { lines.push(cur); cur = w; } else cur = n; } if (cur) lines.push(cur); return lines; }
+function text(t, cx, y, size, color, o = {}) {
+  x.font = `${o.w || 800} ${size}px ${F}, 'Noto Sans', sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top';
+  const lines = wrap(t, o.maxW || SAFE_R - SAFE_L), lh = size * (o.lh || 1.3);
+  lines.forEach((l, i) => { const yy = y + i * lh; if (o.stroke !== false) { x.lineJoin = 'round'; x.lineWidth = size * 0.16; x.strokeStyle = 'rgba(20,6,30,0.85)'; x.strokeText(l, cx, yy); } x.fillStyle = color; x.fillText(l, cx, yy); });
+  return lines.length * lh;
+}
+function popText(t, y, size, color, k) { x.save(); x.translate(W / 2, y); x.scale(k, k); const h = text(t, 0, 0, size, color); x.restore(); return h; }
+function stars(n, cx, y, size, k = 1) {
+  x.font = `800 ${size}px 'Noto Sans', sans-serif`; x.textBaseline = 'top'; x.textAlign = 'left';
+  const w = size * 1.05, x0 = cx - (w * 5) / 2;
+  for (let i = 0; i < 5; i++) { const on = i < n; x.globalAlpha = Math.max(0, Math.min(1, k * 5 - i)); x.fillStyle = on ? '#ffc93c' : 'rgba(255,255,255,0.28)'; x.fillText(on ? '★' : '☆', x0 + i * w, y); }
+  x.globalAlpha = 1;
+}
+function card(y, h, a = 1, gold = true) { x.globalAlpha = a; x.fillStyle = 'rgba(20,6,30,0.62)'; x.beginPath(); x.roundRect(SAFE_L, y, SAFE_R - SAFE_L, h, 40); x.fill(); if (gold) { x.strokeStyle = 'rgba(255,201,60,0.7)'; x.lineWidth = 4; x.stroke(); } x.globalAlpha = 1; }
+function bg(t, dh = 0) {
+  const [a, b, d] = S.hues, g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `hsl(${a + dh},55%,14%)`); g.addColorStop(0.55, `hsl(${b + dh},58%,24%)`); g.addColorStop(1, `hsl(${d + dh},80%,40%)`);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(W / 2, H * 0.84); x.rotate(t * 0.05); x.globalAlpha = 0.08; x.fillStyle = '#ffd36b';
+  for (let i = 0; i < 18; i++) { x.rotate(Math.PI / 9); x.beginPath(); x.moveTo(0, 0); x.lineTo(-60, -1500); x.lineTo(60, -1500); x.closePath(); x.fill(); }
+  x.restore(); x.globalAlpha = 1;
+  x.fillStyle = 'rgba(255,255,255,0.09)';
+  for (let r = 0; r < 9; r++) for (let q = 0; q < 6; q++) { x.beginPath(); x.arc(120 + q * 168 + (r % 2) * 84, 140 + r * 200 + Math.sin(t * 0.8 + q + r) * 4, 5, 0, 7); x.fill(); }
+  x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = `800 40px 'Noto Sans', sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText('rasivani.com', W / 2, 80);
+}
+// ---- festival art (code-drawn), k = 0..1 build-up
+function glow(cx, cy, r, a) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, `rgba(255,214,107,${a})`); g.addColorStop(1, 'rgba(255,214,107,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+function vel(cx, cy, s, t, k) {
+  glow(cx, cy - 330 * s, 420 * s * (0.6 + 0.4 * k), 0.55 * k);
+  x.save(); x.translate(cx, cy); x.scale(s, s);
+  const rise = (1 - ease(k)) * 300; x.translate(0, rise);
+  x.fillStyle = '#b8860b'; x.fillRect(-14, -120, 28, 520);                       // staff
+  x.fillStyle = '#e8b730'; for (let i = 0; i < 5; i++) x.fillRect(-20, -100 + i * 100, 40, 14);
+  const g = x.createLinearGradient(0, -620, 0, -120); g.addColorStop(0, '#fff6c8'); g.addColorStop(1, '#e0a91c');
+  x.fillStyle = g; x.beginPath(); x.moveTo(0, -640); x.bezierCurveTo(150, -420, 130, -220, 0, -130); x.bezierCurveTo(-130, -220, -150, -420, 0, -640); x.fill();
+  x.strokeStyle = '#8a5a00'; x.lineWidth = 6; x.beginPath(); x.moveTo(0, -600); x.lineTo(0, -160); x.stroke();
+  x.fillStyle = '#c0392b'; x.beginPath(); x.arc(0, -320, 22, 0, 7); x.fill();       // kumkum
+  x.strokeStyle = '#fff'; x.lineWidth = 8; for (const dy of [-380, -360, -340]) { x.beginPath(); x.moveTo(-50, dy + 120); x.lineTo(50, dy + 120); x.stroke(); }
+  x.restore();
+}
+function lingam(cx, cy, s, t, k) {
+  glow(cx, cy - 150 * s, 460 * s, 0.4 * k);
+  x.save(); x.translate(cx, cy); x.scale(s, s);
+  x.fillStyle = '#3d3d48'; x.beginPath(); x.ellipse(0, 80, 300, 70, 0, 0, 7); x.fill();          // base
+  x.fillStyle = '#4b4b58'; x.beginPath(); x.moveTo(250, 70); x.lineTo(420, 40); x.lineTo(420, 90); x.lineTo(250, 110); x.fill();
+  x.fillStyle = '#55556a'; x.fillRect(-260, 80, 520, 90); x.beginPath(); x.ellipse(0, 170, 260, 50, 0, 0, 7); x.fill();
+  const g = x.createLinearGradient(-150, 0, 150, 0); g.addColorStop(0, '#2b2b35'); g.addColorStop(0.45, '#5e5e72'); g.addColorStop(1, '#25252e');
+  x.fillStyle = g; x.beginPath(); x.moveTo(-150, 80); x.lineTo(-150, -200); x.arc(0, -200, 150, Math.PI, 0); x.lineTo(150, 80); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,0.92)'; x.lineWidth = 16; for (const dy of [-170, -125, -80]) { x.beginPath(); x.moveTo(-110, dy); x.lineTo(110, dy); x.stroke(); }
+  x.fillStyle = '#d0302b'; x.beginPath(); x.arc(0, -125, 18, 0, 7); x.fill();
+  // bilva (3 leaves) on top
+  x.fillStyle = '#3f8f3a'; for (const a of [-0.7, 0, 0.7]) { x.save(); x.translate(0, -340); x.rotate(a); x.beginPath(); x.ellipse(0, -60, 34, 70, 0, 0, 7); x.fill(); x.restore(); }
+  // milk drops falling
+  x.fillStyle = 'rgba(255,255,255,0.95)'; for (let i = 0; i < 3; i++) { const p = ((t * 0.9 + i / 3) % 1); x.globalAlpha = k * (1 - p); x.beginPath(); x.arc(0, -900 + p * 520, 16, 0, 7); x.fill(); } x.globalAlpha = 1;
+  x.restore();
+}
+function toran(cx, cy, s, t, k) {
+  // mango-leaf toran across the top + pachadi bowl with neem flowers
+  x.save(); x.strokeStyle = '#c88d2a'; x.lineWidth = 6; x.beginPath(); x.moveTo(0, 200); x.quadraticCurveTo(W / 2, 270, W, 200); x.stroke();
+  for (let i = 0; i < 11; i++) { const px = 50 + i * 98, py = 200 + 70 * Math.sin((px / W) * Math.PI) * 0.9, sw = Math.sin(t * 2 + i) * 0.08; if (i / 11 > k * 1.2) continue; x.save(); x.translate(px, py); x.rotate(sw); x.fillStyle = i % 2 ? '#2f7d32' : '#4caf50'; x.beginPath(); x.ellipse(0, 75, 26, 80, 0, 0, 7); x.fill(); x.strokeStyle = '#1b5e20'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 150); x.stroke(); x.restore(); if (i % 3 === 1) { x.fillStyle = '#ffb300'; x.beginPath(); x.arc(px, py + 10, 16, 0, 7); x.fill(); } }
+  x.restore();
+  x.save(); x.translate(cx, cy); x.scale(s, s);
+  glow(0, -60, 380, 0.35 * k);
+  x.fillStyle = '#b7791f'; x.beginPath(); x.moveTo(-260, -40); x.quadraticCurveTo(0, 260, 260, -40); x.closePath(); x.fill();
+  x.fillStyle = '#7a4a12'; x.beginPath(); x.ellipse(0, -40, 260, 50, 0, 0, 7); x.fill();
+  x.fillStyle = '#e0b04a'; x.beginPath(); x.ellipse(0, -46, 236, 38, 0, 0, 7); x.fill();
+  x.fillStyle = '#fff8e1'; for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 30 + (i * 37) % 180; x.beginPath(); x.arc(Math.cos(a) * r, -50 + Math.sin(a) * r * 0.15, 10, 0, 7); x.fill(); }
+  x.fillStyle = '#7cb342'; for (const [dx, a] of [[-120, -0.6], [130, 0.5]]) { x.save(); x.translate(dx, -60); x.rotate(a); x.beginPath(); x.ellipse(0, -40, 26, 60, 0, 0, 7); x.fill(); x.restore(); }
+  x.restore();
+}
+const ART = { vel, lingam, toran };
+function art(t, cx, cy, s, k) { ART[S.art](cx, cy, s, t, k); }
+
+window.setup = async (s) => { S = s; F = s.font; let t0 = 0; starts = s.scenes.map((sc) => { const a = t0; t0 += sc.dur; return a; }); S.total = t0; await document.fonts.load(`800 60px ${F}`); await document.fonts.load(`500 60px ${F}`); await document.fonts.load(`800 60px 'Noto Sans'`); await document.fonts.ready; return t0; };
+window.draw = (t) => {
+  let i = starts.length - 1; while (i > 0 && t < starts[i]) i--;
+  const sc = S.scenes[i], u = t - starts[i];
+  if (sc.type === 'hook') {
+    bg(t); art(t, W / 2, S.art === 'toran' ? 1420 : 1500, S.art === 'toran' ? 1.25 : 1.15, ease(u / 1.2));
+    const h = popText(sc.title, S.art === 'toran' ? 420 : 240, 130, '#ffc93c', pop(u / 0.45));
+    if (u > 0.8) text(sc.sub, W / 2, (S.art === 'toran' ? 420 : 240) + h + 40, 70, '#ffffff', { lh: 1.25 });
+  } else if (sc.type === 'info') {
+    bg(t, 8); art(t, W / 2, 1620, 0.6, 1);
+    card(300, 820, ease(u / 0.3));
+    const h = popText(sc.label, 350, 76, '#ffc93c', pop(u / 0.4));
+    x.font = `800 92px ${F}, 'Noto Sans', sans-serif`; const bh = wrap(sc.big, SAFE_R - SAFE_L).length * 92 * 1.2;
+    if (u > 0.25) text(sc.big, W / 2, 380 + h, 92, '#ffffff', { lh: 1.2 });
+    let ly = 440 + h + bh; (sc.lines || []).forEach((l, j) => { x.font = `500 50px ${F}, 'Noto Sans', sans-serif`; const lh = wrap(l, SAFE_R - SAFE_L).length * 65 + 40; if (u > 0.7 + j * 0.45) text(l, W / 2, ly, 50, '#ffe9b0', { w: 500 }); ly += lh; });
+  } else if (sc.type === 'todo') {
+    bg(t, 16);
+    const h = popText(sc.h, 220, 64, '#ffc93c', pop(u / 0.4));
+    sc.items.forEach((it, j) => { const a = ease((u - 0.4 - j * 0.6) / 0.3); if (a <= 0) return; const y = 300 + h + j * 300; card(y, 250, a); x.globalAlpha = a; text(`${j + 1}`, SAFE_L + 70, y + 70, 90, '#ffc93c', { maxW: 120 }); text(it, W / 2 + 60, y + 50, 56, '#ffffff', { maxW: SAFE_R - SAFE_L - 200, lh: 1.25 }); x.globalAlpha = 1; });
+  } else if (sc.type === 'rasis') {
+    bg(t, 24);
+    const h = text(sc.h, W / 2, 200, 62, '#ffe9b0');
+    sc.items.forEach((r, j) => { const a = ease((u - j * 0.5) / 0.3); if (a <= 0) return; const y = 260 + h + j * 270; card(y, 240, a); x.globalAlpha = a; text(r.name, W / 2, y + 22, 72, '#ffffff'); stars(r.score, W / 2, y + 112, 56, a); if (r.why) text(r.why, W / 2, y + 178, 40, '#ffe9b0', { w: 500, stroke: false }); x.globalAlpha = 1; });
+  } else if (sc.type === 'care') {
+    bg(t, -12); art(t, W / 2, 1640, 0.5, 1);
+    const h = popText(sc.h, 190, 80, '#ff8a6b', pop(u / 0.35));
+    sc.rows.forEach(([l, v, small], j) => { const y0 = 260 + h + j * 400; if (u > 0.5 + j * 1.1) { card(y0, 360, ease((u - 0.5 - j * 1.1) / 0.25)); text(l, W / 2, y0 + 30, 48, '#ffe9b0', { w: 500 }); text(v, W / 2, y0 + 150, 84, '#ffffff'); if (small) text(small, W / 2, y0 + 270, 40, '#ffe9b0', { w: 500 }); } });
+  } else if (sc.type === 'end') {
+    bg(t, 4);
+    const h = popText(sc.comment, 190, 64, '#ffc93c', pop(u / 0.35));
+    text('rasivani.com', W / 2, 260 + h + 60, 110, '#ffffff');
+    text(sc.free, W / 2, 260 + h + 240, 56, '#ffe9b0', { w: 500 });
+    sc.tools.forEach((tl, j) => { const a = ease((u - 0.3 - j * 0.15) / 0.3), y = 260 + h + 340 + j * 125; x.globalAlpha = a; x.fillStyle = 'rgba(255,201,60,0.25)'; x.beginPath(); x.roundRect(SAFE_L + 60, y, SAFE_R - SAFE_L - 120, 100, 50); x.fill(); if (a > 0) text(tl, W / 2, y + 18, 56, '#ffffff', { stroke: false }); x.globalAlpha = 1; });
+    text(sc.note, W / 2, 1480, 38, 'rgba(255,255,255,0.75)', { w: 500, stroke: false });
+  } else { // loop back to the hook picture
+    const k = u / sc.dur; bg(t); art(t, W / 2, S.art === 'toran' ? 1420 : 1500, S.art === 'toran' ? 1.25 : 1.15, 1 - k * 0.5);
+    x.globalAlpha = 1 - ease(k); text(sc.title, W / 2, S.art === 'toran' ? 420 : 240, 130, '#ffc93c'); x.globalAlpha = 1;
+  }
+  return c.toDataURL('image/jpeg', 0.9);
+};
+</script></body></html>

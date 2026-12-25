@@ -1,11 +1,18 @@
-"""Original festive sound bed for the Pongal Shorts (no tanpura, no copyright): a light drum groove,
+"""Original festive sound bed for the festival Shorts (no tanpura, no copyright): a light drum groove,
 temple bells on each reveal, whooshes on cuts, pin-drop silence + low boom before the caution card.
-Usage: python pongal-audio.py out.wav 29"""
+Usage: python festival-audio.py out.wav 29 [bpm cuts care bells]
+  cuts = comma list of scene start times (whoosh), care = caution scene start (pin-drop + boom, -1 = none),
+  bells = comma list of reveal times (bell). With only out + dur it plays the Pongal cue list."""
 import sys, wave
 import numpy as np
 
 SR = 48000
 out, dur = sys.argv[1], float(sys.argv[2])
+BPM = float(sys.argv[3]) if len(sys.argv) > 3 else 112
+CUTS = [float(v) for v in sys.argv[4].split(',')] if len(sys.argv) > 4 else [0.0, 2.2, 4.6, 7.1, 9.6, 12.1, 14.6, 24.8, 28.3]
+CARE = float(sys.argv[5]) if len(sys.argv) > 5 else 20.6
+BELLS = [float(v) for v in sys.argv[6].split(',')] if len(sys.argv) > 6 and sys.argv[6] else [4.75, 7.25, 9.75, 12.25]
+CUSTOM = len(sys.argv) > 4
 n = int(SR * dur)
 mix = np.zeros((n, 2), np.float32)
 rng = np.random.default_rng(15)
@@ -47,25 +54,27 @@ def boom():
     return np.sin(2 * np.pi * (45 + 40 * np.exp(-t * 8)) * t) * np.exp(-t * 2.5) * 0.9
 
 # drum groove, 112 bpm, eighth notes; drops out 20.15-20.6 (pin-drop) and gets lighter on the caution card
-beat = 60 / 112
+beat = 60 / BPM
 pattern = [('t', 1.0), ('s', 0.5), ('s', 0.35), ('t', 0.7), ('t', 0.9), ('s', 0.5), ('t', 0.6), ('s', 0.45)]
 T, i = 0.0, 0
 TOM, SLAP = tom(), slap()
 while T < dur - 0.3:
-    if not (20.15 <= T < 20.6):
+    if not (CARE - 0.45 <= T < CARE):
         kind, g = pattern[i % 8]
-        g *= 0.55 if 20.6 <= T < 24.8 else 1.0
+        g *= 0.55 if CARE >= 0 and CARE <= T < CARE + 4.2 else 1.0
         g *= min(1, T / 0.4 + 0.3)
         add(TOM if kind == 't' else SLAP, T, 0.5 * g, -0.15 if kind == 't' else 0.2)
     T += beat / 2; i += 1
 
 # events
-for t in [0.0, 2.2, 4.6, 7.1, 9.6, 12.1, 14.6, 24.8, 28.3]: add(whoosh(0.4), max(0, t - 0.32), 0.35)
-add(bell(660, 2.2), 1.45, 0.9)               # pot boils over
-for t in [4.75, 7.25, 9.75, 12.25]: add(bell(990, 1.2), t, 0.55, 0.2)   # each lucky rasi
-add(boom(), 20.65, 0.9)                      # caution
-add(bell(1320, 1.0), 25.0, 0.5)              # end card ding
-for k in range(12): add(bell(1760, 0.25), 14.7 + k * 0.12, 0.12, (k % 2) * 0.6 - 0.3)  # grid tiles
+for t in CUTS: add(whoosh(0.4), max(0, t - 0.32), 0.35)
+add(bell(660, 2.2), 1.45, 0.9)               # hook reveal
+for t in BELLS: add(bell(990, 1.2), t, 0.55, 0.2)
+if CARE >= 0: add(boom(), CARE + 0.05, 0.9)  # caution
+end = CUTS[-2] if len(CUTS) > 1 else dur - 4
+add(bell(1320, 1.0), end + 0.2, 0.5)          # end card ding
+if not CUSTOM:
+    for k in range(12): add(bell(1760, 0.25), 14.7 + k * 0.12, 0.12, (k % 2) * 0.6 - 0.3)  # grid tiles
 
 mix[-int(0.25 * SR):] *= np.linspace(1, 0, int(0.25 * SR))[:, None]
 mix /= max(1e-6, np.abs(mix).max()) / 0.85
