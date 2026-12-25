@@ -564,7 +564,7 @@ export function buildPages(root, today) {
 // Links for other pages
 export const extraFooter = {
   ta: [['rasi/ta/', TXT.ta.rasi_hub], ['nakshatra/ta/', TXT.ta.nak_hub], ['festivals/ta/', TXT.ta.fest_hub]],
-  hi: [['rasi/hi/', TXT.hi.rasi_hub], ['nakshatra/hi/', TXT.hi.nak_hub]],
+  hi: [['rasi/hi/', TXT.hi.rasi_hub], ['nakshatra/hi/', TXT.hi.nak_hub], ['festivals/hi/', TXT.hi.fest_hub]],
   te: [['festivals/te/', TXT.te.fest_hub]]
 };
 export const rasiPageHref = (lang, r) => (RASI_LANGS.includes(lang) ? `rasi/${lang}/${RASI_SLUG[r]}/` : null);
