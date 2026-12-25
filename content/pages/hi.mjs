@@ -8,6 +8,8 @@ export default {
     nak_hub: '27 नक्षत्र',
     nak_hub_title: '27 नक्षत्र: स्वभाव, मिलान, आज का फल',
     nak_hub_desc: 'अश्विनी से रेवती तक 27 नक्षत्रों की राशि, स्वामी, देवता, गण, योनि, नाड़ी (रज्जु), मिलने वाले नक्षत्र और आज का तारा फल।',
+    fest_hub: 'त्योहार और व्रत',
+    fest_hub_desc: 'महाशिवरात्रि, होली और चैत्र नवरात्रि की तारीख, तिथि का समय, पूजा मुहूर्त और राशि अनुसार उपाय (नई दिल्ली)।',
     // rashi page
     rasi_en: ['Mesh', 'Vrishabh', 'Mithun', 'Kark', 'Singh', 'Kanya', 'Tula', 'Vrishchik', 'Dhanu', 'Makar', 'Kumbh', 'Meen'],
     rasi_en_alt: ['Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'],

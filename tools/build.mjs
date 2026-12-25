@@ -76,7 +76,7 @@ const ICON = {
 const POP_RASI = ['mesha', 'vrishabha', 'mithuna', 'karka', 'simha', 'kanya', 'tula', 'vrischika', 'dhanu', 'makara', 'kumbha', 'meena'];
 const POP_TXT = {
   ta: { h: 'பிரபலமான பக்கங்கள்', rasi: 'ராசி நட்சத்திரங்கள்', naks: '27 நட்சத்திரங்கள்', fest: 'விழாக்கள், அமாவாசை, பௌர்ணமி', year: '2027 ராசி பலன்', guru: 'குரு பெயர்ச்சி 2027', sani: 'சனிப் பெயர்ச்சி 2027' },
-  hi: { h: 'लोकप्रिय पेज', rasi: 'राशि और नक्षत्र', naks: '27 नक्षत्र', year: 'राशिफल 2027', guru: 'गुरु गोचर 2027', sani: 'शनि गोचर 2027' },
+  hi: { h: 'लोकप्रिय पेज', rasi: 'राशि और नक्षत्र', naks: '27 नक्षत्र', fest: 'त्योहार: शिवरात्रि, होली, नवरात्रि', year: 'राशिफल 2027', guru: 'गुरु गोचर 2027', sani: 'शनि गोचर 2027' },
   te: { h: 'ప్రముఖ పేజీలు', fest: 'పండుగలు, అమావాస్య, పౌర్ణమి', year: 'రాశి ఫలాలు 2027', guru: 'గురు గోచారం 2027', sani: 'శని గోచారం 2027' },
   en: { h: 'Popular pages', year: 'Rasi Palan 2027', guru: 'Guru Peyarchi 2027', sani: 'Sani Peyarchi 2027' }
 };
