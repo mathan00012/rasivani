@@ -824,3 +824,12 @@ main > .crumbs a { color: var(--kumkum); text-decoration: underline; text-underl
 .tool-guide-more { font-weight: 600; margin: 24px 0 0; }
 /* Learn articles: long table cells (rasi star lists) wrap instead of scrolling sideways */
 .learn .table-wrap td { white-space: normal; line-height: 1.6; }
+
+/* WhatsApp share buttons (tools/share.mjs) */
+.wa-row { margin: 8px 0 16px; }
+.wa-share { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border-radius:999px; background:#0f7a3f; color:#fff; font-weight:600; font-size:15px; text-decoration:none; line-height:1.2; }
+.wa-share:hover, .wa-share:focus-visible { background:#0b5f31; color:#fff; }
+.wa-share:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+.wa-share svg { flex:none; }
+.rasi-card .card-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin-top:8px; }
+.rasi-card .wa-card { min-height:36px; padding:6px 12px; font-size:14px; }
