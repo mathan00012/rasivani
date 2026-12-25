@@ -4,6 +4,8 @@ import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ogImage } from './og.mjs';
+import { waPageButton } from './share.mjs';
 
 // ===== Edit these before going live =====
 export const SITE = {
@@ -121,6 +123,9 @@ export function layout({ page, file, title, description, body, scripts = true, b
   // Google's unsupported-language policy forbids ads there.
   const adsense = adsenseHead(lang);
   const canonical = `${SITE.url}/${pretty(file)}`;
+  const og = ogImage(file);
+  // Rasi palan style pages get a WhatsApp share button under the main heading (no script needed, works on every phone).
+  body = waPageButton({ lang, file, title, body, url: canonical, label: navText(lang, 'share_wa') });
   const jsonld = page === 'chart' ? `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'WebApplication', name: SITE.name, url: SITE.url,
     applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
@@ -144,7 +149,7 @@ export function layout({ page, file, title, description, body, scripts = true, b
 <link rel="canonical" href="${canonical}">${alternates}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${SITE.name}"><meta property="og:locale" content="${OG_LOCALE[lang] || 'en_IN'}"><meta property="og:title" content="${title}"><meta property="og:description" content="${escAttr(description)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:url" content="${canonical}"><meta property="og:image" content="${SITE.url}/icons/og.png">
+<meta property="og:url" content="${canonical}"><meta property="og:image" content="${og.url}"><meta property="og:image:width" content="${og.w}"><meta property="og:image:height" content="${og.h}"><meta property="og:image:alt" content="${title}"><meta name="twitter:image" content="${og.url}">
 <meta name="theme-color" content="#2a1a5e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">

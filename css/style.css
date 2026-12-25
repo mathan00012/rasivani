@@ -375,7 +375,7 @@ tr.is-current, tbody tr.is-current { background: var(--mid-bg); }
 .archive .chip { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--surface-2); font-size: 14px; }
 .sign-main th, .sign-main td { white-space: normal; }
 /* Share on WhatsApp */
-.btn-wa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #1f8f4e; color: #fff; border: 0; border-radius: 999px; padding: 12px 20px; font: 600 16px/1.2 var(--script); cursor: pointer; text-decoration: none; min-height: 44px; }
+.btn-wa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #0f7a3f; color: #fff; border: 0; border-radius: 999px; padding: 12px 20px; font: 600 16px/1.2 var(--script); cursor: pointer; text-decoration: none; min-height: 44px; }
 .btn-wa:hover { background: #18773f; }
 .btn-wa svg { width: 20px; height: 20px; flex: none; }
 
@@ -822,3 +822,11 @@ main > .crumbs a { color: var(--kumkum); text-decoration: underline; text-underl
 .tool-guide ul { padding-left: 22px; margin-top: 4px; }
 .tool-guide li { margin: 4px 0; }
 .tool-guide-more { font-weight: 600; margin: 24px 0 0; }
+
+/* WhatsApp share buttons (rasi palan pages) */
+.wa-row { margin: 8px 0 16px; }
+.wa-share { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 999px; background: #0f7a3f; color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; line-height: 1.2; }
+.wa-share:hover, .wa-share:focus-visible { background: #0b5f31; color: #fff; }
+.wa-share:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.rasi-card .card-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 8px; }
+.rasi-card .wa-card { min-height: 36px; padding: 6px 12px; font-size: 14px; }
