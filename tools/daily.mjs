@@ -14,6 +14,7 @@ import { writeFileSync, readFileSync, mkdirSync, readdirSync, existsSync, unlink
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, layout, STATIC_PAGES, toolHref, adsenseHead } from './build.mjs';
+import { waLink } from './share.mjs';
 import { loadBlog, buildBlog, guideLinks, loadVideos } from './blog.mjs';
 import { buildPages, rasiPageHref, rasiPageLabel, festivalOn } from './pages.mjs';
 import { buildYear, yearData, YEAR_LANGS, YEARS } from './year.mjs';
@@ -142,7 +143,7 @@ function page(lang, dt, prevIso, nextIso, archive) {
     <dl class="meters"><div><dt>${esc(P.work)}</dt><dd aria-label="${w}/5">${stars(w)}</dd></div><div><dt>${esc(P.money)}</dt><dd aria-label="${mo}/5">${stars(mo)}</dd></div><div><dt>${esc(P.health)}</dt><dd aria-label="${he}/5">${stars(he)}</dd></div><div><dt>${esc(P.family)}</dt><dd aria-label="${fa}/5">${stars(fa)}</dd></div></dl>
     <p class="advice">${esc(adv)}</p>
     <div class="lucky"><span>${esc(P.lucky_color)}: <strong>${esc(color)}</strong></span><span>${esc(P.lucky_number)}: <strong>${num}</strong></span></div>
-    <a class="more" href="rasi-palan/${lang}/${slug}/">${esc(fill(M.read_more, { rasi: T.rasi[r] }))} →</a>
+    <div class="card-links"><a class="more" href="rasi-palan/${lang}/${slug}/">${esc(fill(M.read_more, { rasi: T.rasi[r] }))} →</a>${waLink(`${T.rasi[r]} · ${fill(M.day_title, { date: titleDate(lang, dt) })}\n${P.house[h - 1]}`, `${SITE.url}/rasi-palan/${lang}/${slug}/`, U.share_wa, 'wa-share wa-card')}</div>
   </div>
 </article>`;
   }).join('\n');
