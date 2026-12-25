@@ -1,5 +1,5 @@
 // Makes the Pongal / Sankranti rasi palan Shorts (ta, te, hi), 1080x1920, 29 s, no voice:
-// canvas slides (pongal-short.html) + original festive drums, bells and whooshes (pongal-audio.py, no tanpura).
+// canvas slides (pongal-short.html) + original festive drums, bells and whooshes (festival-audio.py, no tanpura).
 // Run from the site folder: node tools/video/make-pongal-shorts.mjs <outDir> ta,te,hi
 // Writes <outDir>/<lang>/pongal-2027-<lang>.mp4 + title.txt, description.txt, tags.txt, pinned-comment.txt
 import { createRequire } from 'node:module';
@@ -93,7 +93,7 @@ for (const lang of LANGS) {
   }
   ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await page.close();
   const wav = join(dir, 'audio.wav');
-  execFileSync('python3', [join(HERE, 'pongal-audio.py'), wav, String(DUR)]);
+  execFileSync('python3', [join(HERE, 'festival-audio.py'), wav, String(DUR)]);
   const mp4 = join(dir, `pongal-${YEAR}-${lang}.mp4`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', mp4]);
   const top = S.best.map((x) => x.name).join(', ');
