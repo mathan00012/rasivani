@@ -133,7 +133,7 @@
   };
   const rvt = (i) => (RV_TXT[lang()] || RV_TXT.en)[i];
   function reviewBox() {
-    if (!current || !current.token) return '';
+    if (!current || !current.token || current.sample) return '';
     const stars = [5, 4, 3, 2, 1].map((n) => `<input type="radio" name="rv-rating" id="rv-r${n}" value="${n}"><label for="rv-r${n}" title="${n}">★</label>`).join('');
     return `<form class="rv-form panel" id="rv-form" novalidate><h2 class="h3">${esc(rvt(0))}</h2>
       <fieldset class="rv-stars"><legend>${esc(rvt(1))}</legend>${stars}</fieldset>
@@ -161,6 +161,38 @@
     });
   }
 
+  // ---------- Sample reports (?sample=<report>): the full report for a FICTIONAL person, clearly labelled ----------
+  const SAMPLE_TXT = {
+    en: ['Sample report', 'This is a sample for a fictional person ({who}), not a real customer. Your own report is worked out from your birth details.', 'Get my own report · {price} →'],
+    ta: ['மாதிரி அறிக்கை', 'இது கற்பனை நபருக்கான ({who}) மாதிரி மட்டுமே, உண்மையான வாடிக்கையாளர் அல்ல. உங்கள் அறிக்கை உங்கள் பிறந்த விவரங்களிலிருந்து கணக்கிடப்படும்.', 'எனக்கான அறிக்கை · {price} →'],
+    te: ['నమూనా నివేదిక', 'ఇది ఒక కల్పిత వ్యక్తి ({who}) కోసం నమూనా మాత్రమే, నిజమైన కస్టమర్ కాదు. మీ నివేదిక మీ జనన వివరాల నుంచి లెక్కిస్తారు.', 'నా సొంత నివేదిక · {price} →'],
+    hi: ['नमूना रिपोर्ट', 'यह एक काल्पनिक व्यक्ति ({who}) का नमूना है, असली ग्राहक नहीं। आपकी रिपोर्ट आपके जन्म विवरण से बनेगी।', 'मेरी अपनी रिपोर्ट · {price} →']
+  };
+  const SAMPLE_PEOPLE = {
+    main: { name: 'Kavya', g: 'f', y: 1995, m: 8, d: 14, hh: 6, mm: 30, place: { name: 'Chennai', lat: 13.0827, lon: 80.2707, tz: 5.5 } },
+    partner: { name: 'Arun', g: 'm', y: 1992, m: 3, d: 3, hh: 9, mm: 15, place: { name: 'Madurai', lat: 9.9252, lon: 78.1198, tz: 5.5 } },
+    baby: { name: 'Baby', g: 'f', y: 2026, m: 12, d: 2, hh: 7, mm: 10, place: { name: 'Chennai', lat: 13.0827, lon: 80.2707, tz: 5.5 } }
+  };
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const sampleInp = (p) => ({ y: p.y, m: p.m, d: p.d, hh: p.hh, mm: p.mm, tz: p.place.tz, lat: p.place.lat, lon: p.place.lon, place: Object.assign({}, p.place), dateStr: `${p.y}-${pad2(p.m)}-${pad2(p.d)} ${pad2(p.hh)}:${pad2(p.mm)}` });
+  const st = (i, vars) => { let v = (SAMPLE_TXT[lang()] || SAMPLE_TXT.en)[i]; if (vars) v = v.replace(/\{(\w+)\}/g, (_, n) => vars[n]); return v; };
+  function sampleBar() {
+    return `<div class="sample-bar" role="note"><p><strong>${esc(st(0))}</strong> · ${esc(st(1, { who: current.meta.name + (current.meta.other ? ' & ' + current.meta.other.name : '') }))}</p>
+      <p><a class="btn" href="reports?report=${encodeURIComponent(current.product)}&lang=${lang()}&from=sample" data-sample-cta>${esc(st(2, { price: money(current.product) }))}</a></p></div>`;
+  }
+  async function openSample(k) {
+    await ensureText(lang()); await ensureData(k);
+    const P = PROD(k).baby ? SAMPLE_PEOPLE.baby : SAMPLE_PEOPLE.main;
+    const two = !!PROD(k).two;
+    const p2 = two ? { inp: sampleInp(SAMPLE_PEOPLE.partner), gender: SAMPLE_PEOPLE.partner.g, name: SAMPLE_PEOPLE.partner.name } : null;
+    current = Object.assign(compute(sampleInp(P), P.g, P.name, p2), { product: k, unlocked: true, sample: true, gender: P.g });
+    current.evPlace = Object.assign({}, P.place);
+    await paint();
+    $('#rep-result').classList.add('is-sample');
+    $('#rep-result').scrollIntoView({ block: 'start' });
+    track('sample_view', k);
+  }
+
   async function paint() {
     if (!current) return;
     await ensureText(lang());
@@ -175,7 +207,7 @@
         <p class="note">${esc(r('pay_note'))}</p><p class="note"><strong>${esc(r('norefund_note'))}</strong></p><p class="note">${esc(r('delivery_note'))} <a href="refund.html" data-keep-lang>${esc(r('refund_link'))}</a></p>
         <p class="status" id="rep-status" role="status"></p>
       </div>`;
-    const actions = unlocked ? `<div class="actions"><button type="button" class="btn" id="rep-pdf">${esc(r('btn_pdf'))}</button><button type="button" class="btn-secondary" id="rep-mail">${esc(r('btn_email'))}</button></div>
+    const actions = current.sample ? sampleBar() : unlocked ? `<div class="actions"><button type="button" class="btn" id="rep-pdf">${esc(r('btn_pdf'))}</button><button type="button" class="btn-secondary" id="rep-mail">${esc(r('btn_email'))}</button></div>
       <p class="status" id="rep-status" role="status">${current.statusMsg ? esc(current.statusMsg) : ''}</p>
       <p class="note">${esc(r('payment_id'))}: <code>${esc(current.pid)}</code></p>` : '';
     out.innerHTML = (unlocked ? actions : payBox) + html + (unlocked ? reviewBox() : payBox.replace(/id="rep-(buy|status)"/g, 'data-dup="$1"'));
@@ -456,6 +488,8 @@
       grid.after(more);
     }
     ensureText(lang()).then(paintStatic);
+    const sp = new URLSearchParams(location.search).get('sample');
+    if (ReportText.PRODUCTS[sp]) { pickProduct(sp); openSample(sp).catch(() => {}); }
     $('#rep-form').addEventListener('submit', preview);
     $('#rec-form').addEventListener('submit', recover);
     if ($('#otp-form')) {

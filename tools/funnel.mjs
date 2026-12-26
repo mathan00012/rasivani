@@ -31,6 +31,7 @@ const T = {
       complete: 'பிறப்பு, தொழில், திருமணம் மூன்றும் சேர்த்து, 12 மாத வழிகாட்டி, மாதம் ஒரு மின்னஞ்சல்.'
     },
     inside: 'உள்ளே என்ன இருக்கும், கருத்துகள்',
+    sample: 'மாதிரி அறிக்கை (கற்பனை நபர்)',
     preview: 'இலவச முன்னோட்டம் பார்க்க', once: 'ஒரு முறை மட்டும் கட்டணம் · முதலில் இலவச முன்னோட்டம்', pack: 'எல்லாம் சேர்த்து வேண்டுமா? முழு வாழ்க்கைத் தொகுப்பு', sample: 'மாதிரி அறிக்கை (கற்பனை நபர்)',
     fb_q: 'இந்த விளக்கம் உங்களுக்கு பயனுள்ளதாக இருந்ததா?', yes: 'ஆம்', no: 'இல்லை', fb_more: 'எதைச் சேர்க்கலாம் அல்லது மாற்றலாம்? (விருப்பம்; பெயர், பிறந்த விவரம் வேண்டாம்)', fb_send: 'அனுப்பு', fb_thanks: 'நன்றி! உங்கள் கருத்து எங்களுக்கு உதவும்.'
   },
@@ -51,6 +52,7 @@ const T = {
       complete: 'జననం, వృత్తి, వివాహం మూడూ కలిపి, 12 నెలల గైడ్, నెలకు ఒక ఇమెయిల్.'
     },
     inside: 'లోపల ఏముంటుంది, సమీక్షలు',
+    sample: 'నమూనా నివేదిక (కల్పిత వ్యక్తి)',
     preview: 'ఉచిత ప్రివ్యూ చూడండి', once: 'ఒకేసారి చెల్లింపు · ముందు ఉచిత ప్రివ్యూ', pack: 'అన్నీ కలిపి కావాలా? పూర్తి జీవిత ప్యాక్', sample: 'నమూనా నివేదిక (కల్పిత వ్యక్తి)',
     fb_q: 'ఈ వివరణ మీకు ఉపయోగపడిందా?', yes: 'అవును', no: 'లేదు', fb_more: 'ఏమి చేర్చాలి లేదా మార్చాలి? (ఐచ్ఛికం; పేరు, జనన వివరాలు వద్దు)', fb_send: 'పంపండి', fb_thanks: 'ధన్యవాదాలు! మీ అభిప్రాయం మాకు సహాయపడుతుంది.'
   },
@@ -71,6 +73,7 @@ const T = {
       complete: 'जन्म, करियर, विवाह तीनों एक साथ, 12 महीने की गाइड और हर महीने एक ईमेल।'
     },
     inside: 'रिपोर्ट में क्या है, समीक्षाएं',
+    sample: 'नमूना रिपोर्ट (काल्पनिक व्यक्ति)',
     preview: 'मुफ़्त झलक देखें', once: 'सिर्फ़ एक बार भुगतान · पहले मुफ़्त झलक', pack: 'सब कुछ एक साथ चाहिए? फुल लाइफ पैक', sample: 'नमूना रिपोर्ट (काल्पनिक व्यक्ति)',
     fb_q: 'क्या यह जानकारी आपके काम की थी?', yes: 'हाँ', no: 'नहीं', fb_more: 'क्या जोड़ें या बदलें? (वैकल्पिक; नाम या जन्म विवरण न लिखें)', fb_send: 'भेजें', fb_thanks: 'धन्यवाद! आपकी राय हमारी मदद करेगी।'
   },
@@ -116,7 +119,7 @@ export function topicPicker(lang, { topics = TOPICS, suggest = '', context = '' 
     + `<input type="radio" name="${id}" id="${id}-none" value="none"><label for="${id}-none" class="tp-none">${esc(t.none)}</label>`;
   const card = (k) => `<div class="tp-card" data-topic="${k}"><h3>${esc(t.name[k])}</h3><p>${esc(t.what[k])}</p>
       <p class="cta-row"><a class="btn" href="reports?report=${k}&amp;lang=${lang}&amp;from=${encodeURIComponent(context || 'topic')}" data-funnel="${k}">${esc(t.preview)} →</a></p>
-      <p class="price"><b>${rupees(k)}</b> · ${esc(t.once)} · <a href="reviews/${lang}/#r-${k}">${esc(t.inside)}</a></p>
+      <p class="price"><b>${rupees(k)}</b> · ${esc(t.once)} · <a href="reports?sample=${k}&amp;lang=${lang}" data-funnel-sample="${k}">${esc(t.sample)}</a></p>
       ${k === 'complete' ? '' : `<p class="price"><a href="reports?report=complete&amp;lang=${lang}&amp;from=${encodeURIComponent(context || 'topic')}" data-funnel="complete">${esc(t.pack)} · ${rupees('complete')} →</a></p>`}</div>`;
   return `<section class="tp" data-paid data-tp="${id}"><h2 class="h3">${esc(t.ask)}</h2><p class="muted">${esc(t.sub)}</p>
   <div class="tp-chips" role="radiogroup" aria-label="${esc(t.ask)}">${chips}

@@ -34,7 +34,8 @@ const T = {
     lede: 'இங்கே வருவது அறிக்கை வாங்கியவர்கள் எழுதிய கருத்துகள் மட்டுமே. நாங்கள் எந்தக் கருத்தையும் எழுதுவதில்லை.',
     empty: 'இன்னும் வெளியிடப்பட்ட வாடிக்கையாளர் கருத்து எதுவும் இல்லை. முதல் கருத்துகள் வந்ததும் இங்கே தெரியும், நல்லதோ குறையோ.',
     avg: 'சராசரி மதிப்பீடு', of: 'கருத்துகள்', reply: 'RasiVani பதில்', anon: 'பெயர் இல்லை',
-    inside_h: 'ஒவ்வொரு அறிக்கையிலும் என்ன இருக்கும்', inside_p: 'எல்லா அறிக்கைகளும் உங்கள் பிறந்த தேதி, நேரம், இடத்திலிருந்து உங்கள் உலாவியிலேயே கணக்கிடப்படுகின்றன. வாங்குவதற்கு முன் இலவச முன்னோட்டம் பார்க்கலாம்.',
+    inside_h: 'ஒவ்வொரு அறிக்கையிலும் என்ன இருக்கும்', inside_p: 'ஒவ்வொரு அறிக்கைக்கும் ஒரு கற்பனை நபருக்கான முழு மாதிரி உண்டு. எல்லா அறிக்கைகளும் உங்கள் பிறந்த தேதி, நேரம், இடத்திலிருந்து உங்கள் உலாவியிலேயே கணக்கிடப்படுகின்றன. வாங்குவதற்கு முன் இலவச முன்னோட்டம் பார்க்கலாம்.',
+    sample: 'மாதிரி அறிக்கையைப் பாருங்கள்',
     preview: 'இலவச முன்னோட்டம்', once: 'ஒரு முறை கட்டணம்',
     how_h: 'கருத்துகளை எப்படிக் கையாளுகிறோம்',
     how: ['அறிக்கை வாங்கியவர் மட்டுமே, அவருடைய அறிக்கைப் பக்கத்திலிருந்து கருத்து எழுத முடியும்.', 'குறைந்த மதிப்பீடுகளும் குறைகளும் அப்படியே வெளியிடப்படும்.', 'தனிப்பட்ட விவரம் (தொலைபேசி, மின்னஞ்சல், பிறந்த விவரம்), தவறான வார்த்தைகள், விளம்பரம் உள்ள கருத்துகள் மட்டும் நீக்கப்படும்.', 'எங்கள் சொந்தச் சோதனை வாங்குதல்கள் கருத்துகளாகக் கணக்கிடப்படுவதில்லை.', 'நீங்கள் ஒப்புதல் தந்தால் மட்டுமே உங்கள் கருத்து வெளியிடப்படும்; பெயர் விருப்பம்.'],
@@ -48,7 +49,8 @@ const T = {
     lede: 'ఇక్కడ నివేదిక కొన్నవారు రాసిన సమీక్షలు మాత్రమే ఉంటాయి. మేము ఏ సమీక్షనూ రాయము.',
     empty: 'ఇంకా ప్రచురించిన కస్టమర్ సమీక్షలు లేవు. మొదటి సమీక్షలు రాగానే, మంచివైనా లోపాలు చెప్పేవైనా, ఇక్కడ కనిపిస్తాయి.',
     avg: 'సగటు రేటింగ్', of: 'సమీక్షలు', reply: 'RasiVani జవాబు', anon: 'అనామకం',
-    inside_h: 'ప్రతి నివేదికలో ఏముంటుంది', inside_p: 'అన్ని నివేదికలు మీ పుట్టిన తేదీ, సమయం, స్థలం నుంచి మీ బ్రౌజర్‌లోనే లెక్కిస్తారు. కొనే ముందు ఉచిత ప్రివ్యూ చూడవచ్చు.',
+    inside_h: 'ప్రతి నివేదికలో ఏముంటుంది', inside_p: 'ప్రతి నివేదికకు ఒక కల్పిత వ్యక్తి కోసం పూర్తి నమూనా ఉంది. అన్ని నివేదికలు మీ పుట్టిన తేదీ, సమయం, స్థలం నుంచి మీ బ్రౌజర్‌లోనే లెక్కిస్తారు. కొనే ముందు ఉచిత ప్రివ్యూ చూడవచ్చు.',
+    sample: 'నమూనా నివేదిక చూడండి',
     preview: 'ఉచిత ప్రివ్యూ', once: 'ఒకేసారి చెల్లింపు',
     how_h: 'సమీక్షలను ఎలా చూస్తాం',
     how: ['నివేదిక కొన్నవారు మాత్రమే, వారి నివేదిక పేజీ నుంచి సమీక్ష రాయగలరు.', 'తక్కువ రేటింగ్‌లు, లోపాలు చెప్పే సమీక్షలు కూడా అలాగే ప్రచురిస్తాం.', 'వ్యక్తిగత వివరాలు (ఫోన్, ఇమెయిల్, జనన వివరాలు), దుర్భాష, ప్రకటనలు ఉన్నవి మాత్రమే తొలగిస్తాం.', 'మా సొంత పరీక్ష కొనుగోళ్లు సమీక్షలుగా లెక్కించము.', 'మీరు అనుమతిస్తేనే మీ సమీక్ష ప్రచురిస్తాం; పేరు ఐచ్ఛికం.'],
@@ -62,7 +64,8 @@ const T = {
     lede: 'यहां सिर्फ़ रिपोर्ट खरीदने वालों की लिखी समीक्षाएं आती हैं। हम कोई समीक्षा खुद नहीं लिखते।',
     empty: 'अभी तक कोई प्रकाशित ग्राहक समीक्षा नहीं है। पहली समीक्षाएं आते ही यहां दिखेंगी, अच्छी हों या कमी बताने वाली।',
     avg: 'औसत रेटिंग', of: 'समीक्षाएं', reply: 'RasiVani का जवाब', anon: 'अनाम',
-    inside_h: 'हर रिपोर्ट में क्या है', inside_p: 'सभी रिपोर्ट आपकी जन्म तिथि, समय और स्थान से आपके ब्राउज़र में ही बनती हैं। खरीदने से पहले मुफ़्त झलक देख सकते हैं।',
+    inside_h: 'हर रिपोर्ट में क्या है', inside_p: 'हर रिपोर्ट का एक काल्पनिक व्यक्ति के लिए पूरा नमूना है। सभी रिपोर्ट आपकी जन्म तिथि, समय और स्थान से आपके ब्राउज़र में ही बनती हैं। खरीदने से पहले मुफ़्त झलक देख सकते हैं।',
+    sample: 'नमूना रिपोर्ट देखें',
     preview: 'मुफ़्त झलक', once: 'एक बार भुगतान',
     how_h: 'हम समीक्षाओं को कैसे संभालते हैं',
     how: ['सिर्फ़ रिपोर्ट खरीदने वाले ही अपनी रिपोर्ट के पेज से समीक्षा लिख सकते हैं।', 'कम रेटिंग और कमियां बताने वाली समीक्षाएं भी वैसे ही प्रकाशित होती हैं।', 'सिर्फ़ निजी जानकारी (फ़ोन, ईमेल, जन्म विवरण), अपशब्द या विज्ञापन वाली समीक्षाएं हटाई जाती हैं।', 'हमारी अपनी टेस्ट खरीद को समीक्षा नहीं गिना जाता।', 'आपकी सहमति होने पर ही समीक्षा प्रकाशित होती है; नाम देना ज़रूरी नहीं।'],
@@ -76,7 +79,8 @@ const T = {
     lede: 'Only people who bought a report can write a review here. We never write reviews ourselves.',
     empty: 'There are no published customer reviews yet. The first ones will appear here as they come in, good or bad.',
     avg: 'Average rating', of: 'reviews', reply: 'Reply from RasiVani', anon: 'Anonymous',
-    inside_h: 'What is inside each report', inside_p: 'Every report is worked out in your browser from your own birth date, time and place. You can see a free preview before you pay.',
+    inside_h: 'What is inside each report', inside_p: 'Each report has a full sample made for a fictional person. Every report is worked out in your browser from your own birth date, time and place. You can see a free preview before you pay.',
+    sample: 'See a sample report',
     preview: 'Free preview', once: 'one-time payment',
     how_h: 'How we handle reviews',
     how: ['Only buyers can write a review, from their own report page.', 'Low ratings and criticism are published as they are.', 'We remove only personal details (phone, email, birth details), abuse and advertising.', 'Our own test purchases never count as reviews.', 'Your review is published only if you agree; your name is optional.'],
@@ -90,7 +94,7 @@ function page({ SITE, layout, write }, lang) {
   const t = T[lang], rt = Object.assign({}, RT.en, RT[lang]), path = href(lang);
   const cards = ORDER.map((k) => `<article class="rv-prod" id="r-${k}"><h3>${esc(rt[`title_${k}`])}</h3><p>${esc(rt[`desc_${k}`])}</p>
     <p class="price"><b>₹${PRICES[k] / 100}</b> · ${esc(t.once)}${rt[`pages_${k}`] ? ` · ${esc(rt[`pages_${k}`])}` : ''}</p>
-    <p><a class="btn btn-secondary" href="reports?report=${k}&amp;lang=${lang}&amp;from=reviews">${esc(t.preview)} →</a></p></article>`).join('');
+    <p class="cta-row"><a class="btn" href="reports?sample=${k}&amp;lang=${lang}">${esc(t.sample)} →</a> <a class="btn btn-secondary" href="reports?report=${k}&amp;lang=${lang}&amp;from=reviews">${esc(t.preview)}</a></p></article>`).join('');
   const body = `<section class="hero"><div>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${lang === 'en' ? './' : `${lang}/`}">${esc(SITE.name)}</a> › ${esc(t.nav)}</nav>
   <h1>${esc(t.h1)}</h1><p class="lede">${esc(t.lede)}</p></div></section>
