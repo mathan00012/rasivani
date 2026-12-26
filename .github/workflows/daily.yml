@@ -20,6 +20,8 @@ jobs:
         with: { node-version: 20 }
       - name: Build pages and today's rasi palan
         run: node tools/daily.mjs
+      - name: Check planet dates and the 108 padams (stops the publish if a date is wrong)
+        run: node tools/check-transits.mjs
       - name: Save the new pages (Cloudflare Pages deploys this commit)
         run: |
           git config user.name "rasivani-bot"
