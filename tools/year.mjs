@@ -8,6 +8,7 @@ import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, layout, toolHref } from './build.mjs';
+import { topicPicker, feedbackBox } from './funnel.mjs';
 
 await import('../js/astro.js'); await import('../js/i18n.js');
 const { Astro: A, I18N } = globalThis;
@@ -212,10 +213,12 @@ ${block(U.jupiter_h, segTable(merge(x.J), (h) => U.jupiter[h - 1]))}
 ${block(U.nodes_h, `${segTable(merge(x.R), (h) => U.rahu[h - 1])}${segTable(merge(x.K), (h) => U.ketu[h - 1])}`)}
 <div class="ad-slot" data-ad="year-mid"></div>
 ${block(U.months_h, `<div class="table-wrap"><table><thead><tr>${U.month_col.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${monthRows}</tbody></table></div>`)}
+${topicPicker(lang, { context: `year-${slug}` })}
 ${block(U.remedy_h, `<ul>${remedies.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`)}
 ${block(fill(U.lucky_h, { rasi: name }), `<div class="table-wrap"><table><tbody><tr><th scope="row">${esc(U.lucky.day)}</th><td>${esc(WEEKDAY(lang, LORD_DAY[lord]))}</td></tr><tr><th scope="row">${esc(U.lucky.color)}</th><td>${esc(COLORS[lang][LORD_COLOR[lord]])}</td></tr><tr><th scope="row">${esc(U.lucky.number)}</th><td>${LORD_NUM[lord]}</td></tr></tbody></table></div>`)}
 ${block(U.faq_h, faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join(''))}
-<p class="cta-row"><a class="btn" href="${toolHref(lang, 'index.html')}">${esc(U.cta_chart)}</a> <a class="btn btn-ghost" href="reports?report=complete">${esc(U.cta_report)}</a></p>
+<p class="cta-row"><a class="btn" href="${toolHref(lang, 'index.html')}">${esc(U.cta_chart)}</a></p>
+${feedbackBox(lang, `year-${lang}-${slug}`)}
 <p>${PEY[lang].map(([k, t]) => `<a href="${k}-peyarchi-${year}/${lang}/${slug}/">${esc(t.replace('{y}', year))} →</a>`).join(' · ')}</p>
 <p class="muted"><small>${esc(U.science)} ${esc(U.updated)}</small></p>
 ${block(U.other, `<ul class="archive">${others}</ul>`)}`;

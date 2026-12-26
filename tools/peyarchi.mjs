@@ -8,6 +8,7 @@ import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, toolHref } from './build.mjs';
+import { topicPicker, feedbackBox } from './funnel.mjs';
 import { yearSky, YEAR_TXT, YEAR_LANGS, RASI_SLUG, yearPage, skyAt, exactChange, istDate } from './year.mjs';
 
 const { I18N } = globalThis;
@@ -142,9 +143,11 @@ ${areasBlock}
 ${taraBlock}
 <div class="ad-slot" data-ad="peyarchi-mid"></div>
 ${block(U.dates_h, `<ul>${keyDateLines(p, lang, d).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${p.planet === 'saturn' ? `<p class="muted"><small>${esc(Y.sani_note)}</small></p>` : ''}`)}
+${topicPicker(lang, { context: `${p.key}-${RASI_SLUG[r]}` })}
 ${block(U.remedy_h, `<ul><li>${esc(Y.remedy[p.planet])}</li><li>${esc(Y.remedy.all)}</li></ul>`)}
 ${block(U.faq_h, faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join(''))}
-<p class="cta-row"><a class="btn" href="rasi-palan-${p.year}/${lang}/${RASI_SLUG[r]}/">${esc(fill(U.yearly, o))}</a> <a class="btn btn-ghost" href="${toolHref(lang, 'index.html')}">${esc(U.cta_chart)}</a> <a class="btn btn-ghost" href="reports?report=complete">${esc(U.cta_report)}</a></p>
+<p class="cta-row"><a class="btn" href="rasi-palan-${p.year}/${lang}/${RASI_SLUG[r]}/">${esc(fill(U.yearly, o))}</a> <a class="btn btn-ghost" href="${toolHref(lang, 'index.html')}">${esc(U.cta_chart)}</a></p>
+${feedbackBox(lang, `${p.key}-${lang}-${RASI_SLUG[r]}`)}
 <p class="muted"><small>${esc(Y.science)}</small></p>
 ${block(fill(U.other, o), `<ul class="archive">${others}</ul>`)}`;
   const graph = [
