@@ -53,7 +53,7 @@ export default {
     'Jupiter in the 5th is excellent: good for children, studies, love, creativity and good decisions. Many people get good news about a child.',
     'Jupiter in the 6th is a weaker place: watch debts, health and office politics. Do not stand guarantee for anyone\'s loan.',
     'Jupiter in the 7th is a blessing for marriage and partnerships. Good time for wedding talks, business tie-ups and travel together.',
-    'Jupiter in the 8th can bring sudden expenses, delays and health checks. Good for research, insurance and quiet saving.',
+    'Jupiter in the 8th is traditionally linked with sudden expenses and delays; planning ahead helps. Good for research, insurance and quiet saving.',
     'Jupiter in the 9th brings luck, blessings of elders, pilgrimages and long trips. A good time for higher studies and new beginnings.',
     'Jupiter in the 10th can bring job changes or extra pressure at work. Keep a good name; avoid quitting in anger.',
     'Jupiter in the 11th is one of the best places: income, gains, wishes fulfilled and help from friends.',
@@ -100,7 +100,7 @@ export default {
     ketu: 'For Ketu: pray to Lord Ganesha and give food to stray dogs.',
     all: 'Keep a daily routine of a few minutes of prayer or meditation. These remedies are traditional beliefs; they help most as habits of patience and kindness.'
   },
-  sani_note: 'Saturn transit dates here follow the Thirukanitha (Drik) calculation with Lahiri ayanamsa. Vakya panchangam dates can differ by weeks.',
+  sani_note: 'Saturn transit dates here follow the Thirukanitha (Drik) calculation with Lahiri ayanamsa. The Vakya panchangam (followed by many temples) uses a different method, so its date is different; check that panchangam for it.',
   science: 'Astrology is a traditional belief system, not a proven science. A Moon-sign forecast is general; your own birth chart and dasha matter more. Use this as a guide for reflection, not for medical, legal or money decisions.',
   cta_chart: 'Make your free jathagam',
   cta_report: 'Get your personal 12-month report',

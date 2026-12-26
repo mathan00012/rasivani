@@ -1,7 +1,8 @@
 // Yearly rasi palan pages, built by tools/daily.mjs (or alone: node tools/year.mjs):
 //   rasi-palan-<year>/<lang>/            hub: the big planet moves of the year + 12 rasi cards
 //   rasi-palan-<year>/<lang>/<rasi>/     one page per Moon sign: ratings, Saturn / Jupiter / Rahu-Ketu, month by month, remedies, FAQ
-// Every date comes from the site's own astronomy engine (js/astro.js), sampled each day at noon IST.
+// Every date comes from the site's own astronomy engine (js/astro.js): the sky is scanned each day at noon IST to find
+// a change, then the exact minute is found by bisection (a change after noon used to show one day late).
 // Readings follow classical gochara rules counted from the Moon sign. Text: content/year/<lang>.mjs.
 import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -37,10 +38,27 @@ const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 const fmt = (lang, d, o) => new Intl.DateTimeFormat(`${lang}-IN`, { timeZone: 'UTC', ...o }).format(new Date(d + 'T00:00:00Z'));
 const dateText = (lang, d) => fmt(lang, d, { day: 'numeric', month: 'long', year: 'numeric' });
+const timeText = (lang, t) => new Intl.DateTimeFormat(`${lang}-IN`, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(new Date(`2000-01-01T${t}:00Z`));
 const monthText = (lang, m, y) => fmt(lang, `${y}-${String(m).padStart(2, '0')}-01`, { month: 'long' });
 const house = (planetRasi, moonRasi) => ((planetRasi - moonRasi + 12) % 12) + 1;
 
 // ---- the year's sky: where each slow planet is, as segments, plus retro turns
+// Planet positions at any moment (ms since epoch), Chennai, IST
+const CHENNAI = { lat: 13.0827, lon: 80.2707 };
+export function skyAt(ms) {
+  const d = new Date(ms + 5.5 * 3600e3);
+  const c = A.computeChart({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), hh: d.getUTCHours(), mm: d.getUTCMinutes(), tz: 5.5, ...CHENNAI });
+  return Object.fromEntries(c.planets.map((p) => [p.key, p]));
+}
+// The first minute in (a, b] at which test() differs from test(a); a and b are ms, test(ms) returns a comparable value
+export function exactChange(a, b, test) {
+  const before = test(a);
+  while (b - a > 60e3) { const m = Math.floor((a + b) / 2); if (test(m) === before) a = m; else b = m; }
+  return b;
+}
+// IST calendar date (YYYY-MM-DD) and clock time (HH:MM) of a moment
+export const istDate = (ms) => new Date(ms + 5.5 * 3600e3).toISOString().slice(0, 10);
+export const istTime = (ms) => new Date(ms + 5.5 * 3600e3).toISOString().slice(11, 16);
 const cache = {};
 export function yearSky(year) {
   if (cache[year]) return cache[year];
@@ -50,23 +68,31 @@ export function yearSky(year) {
   const mid = {}; // planets on the 15th of each month (for the month table)
   let prev = null;
   for (let t = start; t < end; t += DAY) {
+    const P = skyAt(t);
     const d = new Date(t + 5.5 * 3600e3);
-    const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, dd = d.getUTCDate();
-    const c = A.computeChart({ y, m, d: dd, hh: 12, mm: 0, tz: 5.5, lat: 13.0827, lon: 80.2707 });
-    const P = Object.fromEntries(c.planets.map((p) => [p.key, p]));
-    const day = iso(Date.UTC(y, m - 1, dd));
+    const m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+    const noonDay = istDate(t);
     if (dd === 15) mid[m] = { sun: P.sun.rasi, mars: P.mars.rasi, jupiter: P.jupiter.rasi, saturn: P.saturn.rasi, rahu: P.rahu.rasi, ketu: P.ketu.rasi };
     for (const k of SLOW) {
       const s = seg[k], last = s[s.length - 1];
-      if (!last || last.rasi !== P[k].rasi) {
-        if (last) { last.to = iso(Date.parse(day) - DAY); events.push({ kind: 'ingress', planet: k, rasi: P[k].rasi, date: day }); }
+      if (!last) { s.push({ rasi: P[k].rasi, from: noonDay, to: null, retroAtStart: P[k].retro }); continue; }
+      if (last.rasi !== P[k].rasi) {
+        // the change happened between yesterday's noon and today's: find the minute
+        const at = exactChange(t - DAY, t, (ms) => skyAt(ms)[k].rasi);
+        const day = istDate(at);
+        last.to = iso(Date.parse(day) - DAY);
+        events.push({ kind: 'ingress', planet: k, rasi: P[k].rasi, date: day, time: istTime(at) });
         s.push({ rasi: P[k].rasi, from: day, to: null, retroAtStart: P[k].retro });
       }
-      if (prev && k !== 'rahu' && k !== 'ketu' && prev[k] !== P[k].retro) events.push({ kind: P[k].retro ? 'retro' : 'direct', planet: k, rasi: P[k].rasi, date: day });
+      if (prev && k !== 'rahu' && k !== 'ketu' && prev[k] !== P[k].retro) {
+        const at = exactChange(t - DAY, t, (ms) => skyAt(ms)[k].retro);
+        events.push({ kind: P[k].retro ? 'retro' : 'direct', planet: k, rasi: P[k].rasi, date: istDate(at), time: istTime(at) });
+      }
     }
     prev = Object.fromEntries(SLOW.map((k) => [k, P[k].retro]));
   }
   for (const k of SLOW) seg[k][seg[k].length - 1].to = `${year}-12-31`;
+  events.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   return (cache[year] = { seg, events, mid });
 }
 
@@ -129,7 +155,7 @@ function keyDates(year) {
 
 function eventLine(lang, e) {
   const U = TXT[lang], T = I18N.TERMS[lang];
-  return fill(U.event[e.kind], { planet: T.planet[e.planet], sign: T.rasi[e.rasi], date: dateText(lang, e.date) });
+  return fill(U.event[e.kind], { planet: T.planet[e.planet], sign: T.rasi[e.rasi], date: dateText(lang, e.date) + (e.time ? `, ${timeText(lang, e.time)}` : '') });
 }
 
 function segList(lang, segs, r) {
