@@ -9,6 +9,7 @@ import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE, layout, toolHref } from './build.mjs';
 import * as C from './calendar.mjs';
+import { feedbackBox } from './funnel.mjs';
 
 await import('../js/astro.js'); await import('../js/i18n.js'); await import('../js/palan-i18n.js'); await import('../js/palan-more-i18n.js');
 const { Astro: A, I18N, PALAN, PALAN_MORE } = globalThis;
@@ -160,6 +161,7 @@ function rasiPage(lang, r, today) {
 <article class="sign-main">
   ${starBox}
   ${offerBox(lang)}
+  ${feedbackBox(lang, `rasi-${lang}-${slug}`)}
   <section class="block"><h2 class="h3">${esc(U.nature)}</h2><p class="overview">${esc(U.rasi_nature[r])}</p></section>
   <section class="block"><h2 class="h3">${esc(U.today)} · ${esc(longDate(lang, today))}</h2><p>${esc(P.house[hToday - 1])}${hToday === 8 ? ` <span class="chandra-tag">${esc(P.chandra)}</span>` : ''}</p>
     <p><a href="rasi-palan/${lang}/${slug}/">${esc(U.today_more)} →</a></p></section>
@@ -272,6 +274,7 @@ function nakPage(lang, n, today) {
     <p>${esc(fill(U.tara_line, { today: T.nak[todayStar], nak: name, tara: U.taras[tara] }))}</p>
     <p class="overview">${esc(U.tara_text[tara])}</p></section>
   ${offerBox(lang)}
+  ${feedbackBox(lang, `nak-${lang}-${slug}`)}
   <div class="ad-slot" data-ad="nak-mid"></div>
   <section class="block"><h2 class="h3">${esc(fill(U.nak_month_title, { month }))}</h2>
     <h3>${esc(fill(U.month_good, { month: monthName(lang, today) }))}</h3>${chips(good.map((iso) => [shortDay(lang, iso)]))}

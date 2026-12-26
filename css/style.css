@@ -883,3 +883,62 @@ main > .crumbs a { color: var(--kumkum); text-decoration: underline; text-underl
 .offer p { margin: 0 0 10px; }
 .offer .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 8px; }
 .offer .price { font-size: 14px; color: var(--muted); margin: 0; }
+
+/* Free-first funnel: topic chips → one report card (tools/funnel.mjs). Pure CSS: a card shows only after a chip is picked. */
+.tp { margin: 24px 0; padding: 18px; border: 1px solid var(--line, #e6dccb); border-radius: var(--radius); background: #fff; }
+.tp h2 { margin: 0 0 4px; }
+.tp .muted { margin: 0 0 12px; }
+.tp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tp-chips > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tp-chips > label { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--gold); border-radius: 999px; cursor: pointer; font-size: 15px; background: #fff; }
+.tp-chips > label.tp-hint { box-shadow: 0 0 0 2px var(--gold-soft); font-weight: 600; }
+.tp-chips > label.tp-none { border-style: dashed; color: var(--muted); }
+.tp-chips > input:checked + label { background: var(--gold); color: #2a1a5e; font-weight: 600; }
+.tp-chips > input:focus-visible + label { outline: 3px solid #2a1a5e; outline-offset: 2px; }
+.tp-cards { flex-basis: 100%; }
+.tp-card { display: none; margin-top: 14px; padding: 16px; border: 1px solid var(--gold); border-radius: var(--radius); background: var(--gold-soft); }
+.tp-card h3 { margin: 0 0 6px; font-size: 18px; }
+.tp-card p { margin: 0 0 8px; }
+.tp-card .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 8px; }
+.tp-card .price { font-size: 14px; color: var(--muted); }
+.tp-chips > input[value="jobs"]:checked ~ .tp-cards [data-topic="jobs"],
+.tp-chips > input[value="career"]:checked ~ .tp-cards [data-topic="career"],
+.tp-chips > input[value="marriage"]:checked ~ .tp-cards [data-topic="marriage"],
+.tp-chips > input[value="couple"]:checked ~ .tp-cards [data-topic="couple"],
+.tp-chips > input[value="naming"]:checked ~ .tp-cards [data-topic="naming"],
+.tp-chips > input[value="muhurtham"]:checked ~ .tp-cards [data-topic="muhurtham"],
+.tp-chips > input[value="abroad"]:checked ~ .tp-cards [data-topic="abroad"],
+.tp-chips > input[value="star"]:checked ~ .tp-cards [data-topic="star"],
+.tp-chips > input[value="complete"]:checked ~ .tp-cards [data-topic="complete"],
+.tp-chips > input[value="none"]:checked ~ .tp-cards [data-topic="none"] { display: block; }
+.in-app .tp { display: none; }
+/* "Was this useful?" box */
+.fb { margin: 24px 0; padding: 14px 16px; border-top: 1px solid var(--line, #e6dccb); }
+.fb-q { margin: 0 0 8px; font-weight: 600; }
+.fb-row { display: flex; gap: 10px; margin: 0; }
+.fb-row .btn { min-height: 44px; }
+.fb-more { display: grid; gap: 8px; margin-top: 10px; }
+.fb-more textarea { width: 100%; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line, #ccc); }
+.fb-thanks { margin: 8px 0 0; color: var(--muted); }
+/* Reports page: one suggested report first; review form after delivery */
+.prods-more { margin: 10px 0 0; }
+.prods .prod[hidden] { display: none; }
+.rv-form { margin-top: 24px; }
+.rv-stars { border: 0; padding: 0; margin: 0 0 12px; display: inline-flex; flex-direction: row-reverse; gap: 4px; }
+.rv-stars legend { width: 100%; margin-bottom: 4px; }
+.rv-stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rv-stars label { font-size: 32px; line-height: 1; color: #cfc4ae; cursor: pointer; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.rv-stars input:checked ~ label, .rv-stars label:hover, .rv-stars label:hover ~ label { color: var(--gold); }
+.rv-stars input:focus-visible + label { outline: 3px solid #2a1a5e; }
+/* Reviews page */
+.rv-live { border: 1px solid var(--line, #e4dccb); border-radius: 12px; padding: 16px; background: #fffdf8; }
+.rv-empty { margin: 0; }
+.rv-sum { font-size: 1.1em; }
+.rv-bars { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 6px 0 12px; color: #5b5040; }
+.rv-item { border-top: 1px solid var(--line, #e4dccb); padding: 12px 0; }
+.rv-stars-show { color: var(--gold); font-size: 20px; margin: 0; letter-spacing: 2px; }
+.rv-reply { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--gold); background: #faf5ea; }
+.rv-prods { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.rv-prod { border: 1px solid var(--line, #e4dccb); border-radius: 12px; padding: 14px; background: #fff; scroll-margin-top: 80px; }
+.rv-prod:target { outline: 3px solid var(--gold); }
+.rv-prod h3 { margin: 0 0 6px; font-size: 1.05em; }

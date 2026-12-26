@@ -11,7 +11,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   };
   const SUPPORT = document.body.dataset.support || 'hello@rasivani.com';
-  let RV, product = 'complete', current = null; // current = { inp, f, meta, key, unlocked, pid, token, email }
+  let RV, product = 'complete', current = null, focus = ''; // focus: the one report a page link asked for (?report=) // current = { inp, f, meta, key, unlocked, pid, token, email }
 
   const lang = () => RV.lang();
   // Local price (₹ in India, 4.99 / 9.99 in the buyer's currency elsewhere). The server decides again at checkout.
@@ -72,7 +72,8 @@
     paintPrices();
     // Products that need the v2 report text are hidden in languages that don't have it yet
     const avail = ReportText.productsFor(lang());
-    $$('.prod').forEach((el) => { el.hidden = !avail.includes(el.dataset.product); });
+    if (focus && !avail.includes(focus)) focus = ''; // asked-for report not in this language: show the rest
+    $$('.prod').forEach((el) => { el.hidden = !avail.includes(el.dataset.product) || (focus && el.dataset.product !== focus); });
     if (!avail.includes(product)) pickProduct('complete');
     partnerBox();
   }
@@ -122,6 +123,44 @@
   // A paid Full Life Pack also opens the three single reports it contains
   const covers = (bought, want) => bought === want || (bought === 'complete' && ['birth', 'career', 'marriage'].includes(want));
 
+  // ---------- Review after delivery (only buyers: the server checks the unlock token) ----------
+  const MORE = { en: 'Show all reports', ta: 'எல்லா அறிக்கைகளையும் காட்டு', te: 'అన్ని నివేదికలు చూపించు', hi: 'सभी रिपोर्ट दिखाएं', kn: 'ಎಲ್ಲಾ ವರದಿಗಳನ್ನು ತೋರಿಸಿ', ml: 'എല്ലാ റിപ്പോർട്ടുകളും കാണിക്കുക' };
+  const RV_TXT = {
+    en: ['How was this report?', 'Your rating', 'Your review (what helped, what did not)', 'Name to show (optional; leave empty for "Anonymous")', 'I agree that RasiVani may publish this review on rasivani.com.', 'Send review', 'Thank you! We read every review. It appears on the reviews page after a check, good or bad.', 'Could not send. Please try again.'],
+    ta: ['இந்த அறிக்கை எப்படி இருந்தது?', 'உங்கள் மதிப்பீடு', 'உங்கள் கருத்து (எது உதவியது, எது உதவவில்லை)', 'காட்ட வேண்டிய பெயர் (விருப்பம்; காலியாக விட்டால் "பெயர் இல்லை")', 'இந்தக் கருத்தை rasivani.com-ல் வெளியிட RasiVani-க்கு ஒப்புதல் தருகிறேன்.', 'கருத்தை அனுப்பு', 'நன்றி! ஒவ்வொரு கருத்தையும் படிக்கிறோம். சரிபார்த்த பின், நல்லதோ குறையோ, கருத்துப் பக்கத்தில் வரும்.', 'அனுப்ப முடியவில்லை. மீண்டும் முயலுங்கள்.'],
+    te: ['ఈ నివేదిక ఎలా ఉంది?', 'మీ రేటింగ్', 'మీ అభిప్రాయం (ఏది ఉపయోగపడింది, ఏది కాదు)', 'చూపించాల్సిన పేరు (ఐచ్ఛికం; ఖాళీగా ఉంటే "అనామకం")', 'ఈ అభిప్రాయాన్ని rasivani.com లో ప్రచురించడానికి RasiVani కి అనుమతిస్తున్నాను.', 'పంపండి', 'ధన్యవాదాలు! ప్రతి అభిప్రాయం చదువుతాం. తనిఖీ తర్వాత, మంచిదైనా లోపమైనా, సమీక్షల పేజీలో కనిపిస్తుంది.', 'పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి.'],
+    hi: ['यह रिपोर्ट कैसी लगी?', 'आपकी रेटिंग', 'आपकी राय (क्या काम आया, क्या नहीं)', 'दिखाने के लिए नाम (वैकल्पिक; खाली छोड़ें तो "अनाम")', 'मैं सहमत हूँ कि RasiVani यह समीक्षा rasivani.com पर प्रकाशित कर सकता है।', 'समीक्षा भेजें', 'धन्यवाद! हम हर समीक्षा पढ़ते हैं। जांच के बाद, अच्छी हो या कमी बताती हो, समीक्षा पेज पर दिखेगी।', 'भेज नहीं पाए। फिर कोशिश करें।']
+  };
+  const rvt = (i) => (RV_TXT[lang()] || RV_TXT.en)[i];
+  function reviewBox() {
+    if (!current || !current.token) return '';
+    const stars = [5, 4, 3, 2, 1].map((n) => `<input type="radio" name="rv-rating" id="rv-r${n}" value="${n}"><label for="rv-r${n}" title="${n}">★</label>`).join('');
+    return `<form class="rv-form panel" id="rv-form" novalidate><h2 class="h3">${esc(rvt(0))}</h2>
+      <fieldset class="rv-stars"><legend>${esc(rvt(1))}</legend>${stars}</fieldset>
+      <div class="field"><label for="rv-body">${esc(rvt(2))}</label><textarea id="rv-body" rows="4" maxlength="1000"></textarea></div>
+      <div class="field"><label for="rv-name">${esc(rvt(3))}</label><input id="rv-name" maxlength="40" autocomplete="off"></div>
+      <label class="rep-consent"><input id="rv-consent" type="checkbox"> <span>${esc(rvt(4))}</span></label>
+      <button type="submit" class="btn">${esc(rvt(5))}</button><p class="status" id="rv-status" role="status"></p></form>`;
+  }
+  function wireReview() {
+    const f = $('#rv-form'); if (!f) return;
+    const opened = Date.now();
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rating = +((f.querySelector('input[name="rv-rating"]:checked') || {}).value || 0);
+      const body = $('#rv-body').value.trim();
+      if (!rating || body.length < 10) { $('#rv-status').textContent = '★ + 10'; return; }
+      try {
+        const res = await fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+          payment_id: current.pid, product: current.product, key: current.key, token: current.token, rating, body,
+          name: $('#rv-name').value.trim(), consent: $('#rv-consent').checked, lang: lang(), t: Date.now() - opened }) });
+        if (!res.ok) throw new Error(res.status);
+        f.innerHTML = `<p>${esc(rvt(6))}</p>`;
+        if (window.rvTrack) window.rvTrack('feedback_submitted', { product: current.product, method: 'review' });
+      } catch (err) { $('#rv-status').textContent = rvt(7); }
+    });
+  }
+
   async function paint() {
     if (!current) return;
     await ensureText(lang());
@@ -139,7 +178,8 @@
     const actions = unlocked ? `<div class="actions"><button type="button" class="btn" id="rep-pdf">${esc(r('btn_pdf'))}</button><button type="button" class="btn-secondary" id="rep-mail">${esc(r('btn_email'))}</button></div>
       <p class="status" id="rep-status" role="status">${current.statusMsg ? esc(current.statusMsg) : ''}</p>
       <p class="note">${esc(r('payment_id'))}: <code>${esc(current.pid)}</code></p>` : '';
-    out.innerHTML = (unlocked ? actions : payBox) + html + (unlocked ? '' : payBox.replace(/id="rep-(buy|status)"/g, 'data-dup="$1"'));
+    out.innerHTML = (unlocked ? actions : payBox) + html + (unlocked ? reviewBox() : payBox.replace(/id="rep-(buy|status)"/g, 'data-dup="$1"'));
+    if (unlocked) wireReview();
     out.hidden = false;
     const buy = $('#rep-buy'); if (buy) buy.addEventListener('click', startPay);
     $$('[data-dup="buy"]', out).forEach((b) => b.addEventListener('click', startPay));
@@ -406,6 +446,15 @@
     const qp = new URLSearchParams(location.search).get('report');
     $$('.prod').forEach((el) => el.addEventListener('click', () => { pickProduct(el.dataset.product); track('select_item', el.dataset.product); }));
     pickProduct(ReportText.PRODUCTS[qp] ? qp : 'complete');
+    // Came from a page that suggested one report (?report=…): show only that one; the rest stay one tap away
+    if (ReportText.PRODUCTS[qp] && $('.prods')) {
+      const grid = $('.prods'); grid.classList.add('prods-focus');
+      focus = qp; $$('.prod', grid).forEach((el) => { if (el.dataset.product !== qp) el.hidden = true; });
+      const more = document.createElement('button'); more.type = 'button'; more.className = 'btn-secondary prods-more';
+      more.textContent = MORE[lang()] || MORE.en;
+      more.addEventListener('click', () => { focus = ''; grid.classList.remove('prods-focus'); more.remove(); paintStatic(); });
+      grid.after(more);
+    }
     ensureText(lang()).then(paintStatic);
     $('#rep-form').addEventListener('submit', preview);
     $('#rec-form').addEventListener('submit', recover);
