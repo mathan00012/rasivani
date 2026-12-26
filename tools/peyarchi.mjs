@@ -8,7 +8,7 @@ import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, toolHref } from './build.mjs';
-import { yearSky, YEAR_TXT, YEAR_LANGS, RASI_SLUG, yearPage } from './year.mjs';
+import { yearSky, YEAR_TXT, YEAR_LANGS, RASI_SLUG, yearPage, skyAt, exactChange, istDate } from './year.mjs';
 
 const { I18N } = globalThis;
 const P_TXT = {};
@@ -53,20 +53,26 @@ export function peyarchiDates(p) {
   return out;
 }
 
-// The planet's nakshatra journey while it is in the new sign: [{ star, from, to }] (daily at noon IST, until it moves on to the next sign)
+// The planet's nakshatra journey while it is in the new sign: [{ star, from, to }]. Scanned daily at noon IST until the
+// planet moves on to the next sign; each change of star or sign is then found to the minute (exactChange in year.mjs),
+// so a change after noon is no longer shown a day late.
 const segCache = new Map();
 function starSegments(p, d) {
   if (segCache.has(p.key)) return segCache.get(p.key);
-  const segs = [], DAY = 86400000, start = Date.parse(d.date + 'T00:00:00Z');
-  for (let i = 0; i < 1100; i++) {
-    const iso = new Date(start + i * DAY).toISOString().slice(0, 10), [y, m, dd] = iso.split('-').map(Number);
-    const pl = A.computeChart({ y, m, d: dd, hh: 12, mm: 0, tz: 5.5, lat: 20, lon: 78 }).planets.find((x) => x.key === p.planet);
-    if (pl.rasi === (p.to + 1) % 12) break;
-    const last = segs[segs.length - 1];
-    if (pl.rasi !== p.to) { if (last) last.open = false; continue; }
-    if (last && last.open && last.star === pl.nak.index) last.to = iso;
-    else segs.push({ star: pl.nak.index, from: iso, to: iso, open: true });
+  const DAY = 86400000, start = Date.parse(d.date + 'T06:30:00Z'); // noon IST on the day of the move
+  const state = (ms) => { const pl = skyAt(ms)[p.planet]; return pl.rasi === p.to ? pl.nak.index : pl.rasi === (p.to + 1) % 12 ? 'next' : 'out'; };
+  const marks = [{ day: d.date, st: state(start) }];
+  let prev = marks[0].st;
+  for (let i = 1; i < 1100 && prev !== 'next'; i++) {
+    const t = start + i * DAY, st = state(t);
+    if (st !== prev) { const at = exactChange(t - DAY, t, state); marks.push({ day: istDate(at), st: state(at) }); prev = state(at); if (prev !== st) { marks.push({ day: istDate(t), st }); prev = st; } }
   }
+  const segs = [];
+  marks.forEach((mk, i) => {
+    if (typeof mk.st !== 'number' || !marks[i + 1]) return;
+    const to = new Date(Date.parse(marks[i + 1].day) - DAY).toISOString().slice(0, 10);
+    if (to >= mk.day) segs.push({ star: mk.st, from: mk.day, to });
+  });
   segCache.set(p.key, segs);
   return segs;
 }
