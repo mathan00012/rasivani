@@ -18,8 +18,8 @@ export const SITE = {
   adsenseClient: '',                    // e.g. 'ca-pub-1234567890123456': paste it right after AdSense sign-up, before "Request review" (adds the meta tag, ad script and ads.txt line)
   updated: '2026-12-07',
   // YouTube channel per language: paste each new channel's address here; a language left empty uses the main channel.
-  youtubeByLang: { ta: 'https://www.youtube.com/@rasivani.official', te: 'https://www.youtube.com/channel/UCPW0rOWE95Fut6k1c_H4yMg', en: 'https://www.youtube.com/channel/UCZ61TWmgl1IcwT5lh_g1vHw', hi: 'https://www.youtube.com/@RasiVani-hindi' },
-  social: { youtube: 'https://www.youtube.com/@rasivani.official', facebook: 'https://www.facebook.com/rasivani.official', x: 'https://x.com/rasivani_off', pinterest: 'https://www.pinterest.com/rasivaniofficial/', sharechat: 'https://sharechat.com/profile/rasivani' }
+  youtubeByLang: { ta: 'https://www.youtube.com/@rasivani.official', te: 'https://www.youtube.com/@rasivani.telugu', en: 'https://www.youtube.com/@rasivani.english', hi: 'https://www.youtube.com/@RasiVani-hindi' },
+  social: { youtube: 'https://www.youtube.com/@rasivani.official', facebook: 'https://www.facebook.com/rasivani.official', x: 'https://x.com/rasivani_off', pinterest: 'https://www.pinterest.com/rasivaniofficial/', whatsapp: 'https://whatsapp.com/channel/0029Vb9Q7Cw65yD8xqFxLT1h', sharechat: 'https://sharechat.com/profile/rasivani' }
 };
 // ========================================
 
