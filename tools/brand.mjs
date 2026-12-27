@@ -7,14 +7,15 @@
 
 export const CHANNELS = [
   { lang: 'ta', id: 'UCP7vydyk_FHbQQ4vU_iYu8Q', url: 'https://www.youtube.com/@rasivani.official', name: 'தமிழ்' },
-  { lang: 'te', id: 'UCPW0rOWE95Fut6k1c_H4yMg', url: 'https://www.youtube.com/channel/UCPW0rOWE95Fut6k1c_H4yMg', name: 'తెలుగు' },
+  { lang: 'te', id: 'UCPW0rOWE95Fut6k1c_H4yMg', url: 'https://www.youtube.com/@rasivani.telugu', name: 'తెలుగు' },
   { lang: 'hi', id: 'UCnPvu-ywy99kBT0BVwPIp2A', url: 'https://www.youtube.com/@RasiVani-hindi', name: 'हिन्दी' },
-  { lang: 'en', id: 'UCZ61TWmgl1IcwT5lh_g1vHw', url: 'https://www.youtube.com/channel/UCZ61TWmgl1IcwT5lh_g1vHw', name: 'English' }
+  { lang: 'en', id: 'UCZ61TWmgl1IcwT5lh_g1vHw', url: 'https://www.youtube.com/@rasivani.english', name: 'English' }
 ];
 export const PROFILES = {
   facebook: 'https://www.facebook.com/rasivani.official',
   x: 'https://x.com/rasivani_off',
   pinterest: 'https://www.pinterest.com/rasivaniofficial/',
+  whatsapp: 'https://whatsapp.com/channel/0029Vb9Q7Cw65yD8xqFxLT1h',
   sharechat: 'https://sharechat.com/profile/rasivani'
 };
 export const BRAND_LANGS = ['ta', 'te', 'hi', 'en'];
@@ -27,7 +28,7 @@ const ABOUT_LINK = { ta: 'RasiVani பற்றி', te: 'RasiVani గురి�
 
 export function followNav(lang) {
   const chans = [...CHANNELS].sort((a, b) => (b.lang === lang) - (a.lang === lang));
-  const links = [...chans.map((c) => [`YouTube · ${c.name}`, c.url]), ['Facebook', PROFILES.facebook], ['X', PROFILES.x], ['Pinterest', PROFILES.pinterest], ['ShareChat', PROFILES.sharechat]];
+  const links = [...chans.map((c) => [`YouTube · ${c.name}`, c.url]), ['Facebook', PROFILES.facebook], ['X', PROFILES.x], ['Pinterest', PROFILES.pinterest], ['WhatsApp', PROFILES.whatsapp], ['ShareChat', PROFILES.sharechat]];
   const about = `<a href="${aboutHref(lang)}">${esc(ABOUT_LINK[lang] || ABOUT_LINK.en)} →</a>`;
   return `<nav class="foot-social" aria-label="${esc(FOLLOW[lang] || FOLLOW.en)}"><strong>${esc(FOLLOW[lang] || FOLLOW.en)}:</strong>${links.map(([n, u]) => `<a href="${u}" rel="me noopener" target="_blank">${esc(n)}</a>`).join('')}${about}</nav>`;
 }
@@ -109,7 +110,7 @@ export function buildAbout({ SITE, layout, write }) {
 <ul class="brand-channels">${chans.map((c) => `<li><a href="${c.url}" rel="me noopener" target="_blank"><b>${esc(CH_NAME[c.lang])}</b></a> · YouTube<br><small>${esc(TXT[c.lang].ch_cover)}</small></li>`).join('')}</ul>
 <h2>${esc(t.soc_h)}</h2>
 <p>${esc(t.soc)}</p>
-<ul class="brand-channels">${[['Facebook', PROFILES.facebook, 'facebook.com/rasivani.official'], ['X', PROFILES.x, '@rasivani_off'], ['Pinterest', PROFILES.pinterest, '@rasivaniofficial'], ['ShareChat', PROFILES.sharechat, 'rasivani']].map(([n, u, h]) => `<li><a href="${u}" rel="me noopener" target="_blank"><b>${n}</b></a> · ${esc(h)}</li>`).join('')}</ul>
+<ul class="brand-channels">${[['Facebook', PROFILES.facebook, 'facebook.com/rasivani.official'], ['X', PROFILES.x, '@rasivani_off'], ['Pinterest', PROFILES.pinterest, '@rasivaniofficial'], ['WhatsApp', PROFILES.whatsapp, 'RasiVani channel'], ['ShareChat', PROFILES.sharechat, 'rasivani']].map(([n, u, h]) => `<li><a href="${u}" rel="me noopener" target="_blank"><b>${n}</b></a> · ${esc(h)}</li>`).join('')}</ul>
 <h2>${esc(t.rules_h)}</h2>
 <ul>${t.rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
 <h2>${esc(t.who_h)}</h2>
