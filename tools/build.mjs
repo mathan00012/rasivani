@@ -36,6 +36,7 @@ const FUN = await import('./fun.mjs');
 const MYSTAR = await import('./mystar.mjs');
 const BABY = await import('./babynames.mjs');
 const REVIEWS = await import('./reviews.mjs');
+const HERITAGE = await import('./heritage.mjs');
 // Written guide under each free tool (content/tool-guides/<lang>.mjs). AdSense and Google treat a tool page with only a
 // form as thin, so each one explains what it calculates, how to read it, and links the matching blog guides.
 const GUIDES = {};
@@ -117,16 +118,17 @@ var d=document.querySelector('.mnav-more');if(d){document.addEventListener('clic
 // Console review: the rasi pages had about 18 internal links each, the festival pages about 5.
 const POP_RASI = ['mesha', 'vrishabha', 'mithuna', 'karka', 'simha', 'kanya', 'tula', 'vrischika', 'dhanu', 'makara', 'kumbha', 'meena'];
 const POP_TXT = {
-  ta: { h: 'பிரபலமான பக்கங்கள்', rasi: 'ராசி நட்சத்திரங்கள்', naks: '27 நட்சத்திரங்கள்', fest: 'விழாக்கள், அமாவாசை, பௌர்ணமி', year: '2027 ராசி பலன்', guru: 'குரு பெயர்ச்சி 2027', sani: 'சனிப் பெயர்ச்சி 2027' },
-  hi: { h: 'लोकप्रिय पेज', rasi: 'राशि और नक्षत्र', naks: '27 नक्षत्र', fest: 'त्योहार: शिवरात्रि, होली, नवरात्रि', year: 'राशिफल 2027', guru: 'गुरु गोचर 2027', sani: 'शनि गोचर 2027' },
-  te: { h: 'ప్రముఖ పేజీలు', fest: 'పండుగలు, అమావాస్య, పౌర్ణమి', year: 'రాశి ఫలాలు 2027', guru: 'గురు గోచారం 2027', sani: 'శని గోచారం 2027' },
-  en: { h: 'Popular pages', year: 'Rasi Palan 2027', guru: 'Guru Peyarchi 2027', sani: 'Sani Peyarchi 2027' }
+  ta: { hist: 'ராசிவாணி வரலாறு', h: 'பிரபலமான பக்கங்கள்', rasi: 'ராசி நட்சத்திரங்கள்', naks: '27 நட்சத்திரங்கள்', fest: 'விழாக்கள், அமாவாசை, பௌர்ணமி', year: '2027 ராசி பலன்', guru: 'குரு பெயர்ச்சி 2027', sani: 'சனிப் பெயர்ச்சி 2027' },
+  hi: { hist: 'RasiVani इतिहास', h: 'लोकप्रिय पेज', rasi: 'राशि और नक्षत्र', naks: '27 नक्षत्र', fest: 'त्योहार: शिवरात्रि, होली, नवरात्रि', year: 'राशिफल 2027', guru: 'गुरु गोचर 2027', sani: 'शनि गोचर 2027' },
+  te: { hist: 'రాసివాణి చరిత్ర', h: 'ప్రముఖ పేజీలు', fest: 'పండుగలు, అమావాస్య, పౌర్ణమి', year: 'రాశి ఫలాలు 2027', guru: 'గురు గోచారం 2027', sani: 'శని గోచారం 2027' },
+  en: { hist: 'RasiVani History', h: 'Popular pages', year: 'Rasi Palan 2027', guru: 'Guru Peyarchi 2027', sani: 'Sani Peyarchi 2027' }
 };
 function popularLinks(lang, taken = '') {
   const P = POP_TXT[lang]; if (!P) return '';
   const T = I18N.TERMS[lang], links = [];
   if (P.rasi) links.push(...POP_RASI.map((slug, r) => [`rasi/${lang}/${slug}/`, `${T.rasi[r]}`]), [`nakshatra/${lang}/`, P.naks]);
   if (P.fest) links.push([`festivals/${lang}/`, P.fest]);
+  if (P.hist) links.push([`heritage/${lang}/`, P.hist]); // RasiVani History articles (tools/heritage.mjs)
   links.push([`rasi-palan-2027/${lang}/`, P.year], [`guru-peyarchi-2027/${lang}/`, P.guru], [`sani-peyarchi-2027/${lang}/`, P.sani]);
   return `<nav class="foot-popular" aria-label="${escAttr(P.h)}"><p>${escText(P.h)}${P.rasi ? ` · ${escText(P.rasi)}` : ''}</p>${links.filter(([h]) => !taken.includes(`href="${h}"`)).map(([h, t]) => `<a href="${h}">${escText(t)}</a>`).join('')}</nav>`;
 }
@@ -498,7 +500,8 @@ const EXTRA_BUILT = await EXTRAS.buildExtras({ SITE, layout, write });
 const FUN_BUILT = FUN.buildFun({ SITE, layout, write });
 const BABY_BUILT = BABY.buildBabyNames({ SITE, layout, write });
 const REVIEWS_BUILT = REVIEWS.buildReviews({ SITE, layout, write });
-export const STATIC_PAGES = [...LANG_CODES.flatMap((l) => TOOL_FILES.map((f) => toolHref(l, f).replace(/^\.\/$/, ''))), 'reports', 'about', 'privacy', 'contact', 'terms', 'refund', ...EXTRA_BUILT.urls, ...FUN_BUILT.urls, ...BABY_BUILT.urls, ...REVIEWS_BUILT.urls];
+const HERITAGE_BUILT = await HERITAGE.buildHeritage({ SITE, layout, write });
+export const STATIC_PAGES = [...LANG_CODES.flatMap((l) => TOOL_FILES.map((f) => toolHref(l, f).replace(/^\.\/$/, ''))), 'reports', 'about', 'privacy', 'contact', 'terms', 'refund', ...EXTRA_BUILT.urls, ...FUN_BUILT.urls, ...BABY_BUILT.urls, ...REVIEWS_BUILT.urls, ...HERITAGE_BUILT.urls];
 const pages = STATIC_PAGES;
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
