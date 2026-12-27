@@ -18,8 +18,8 @@ export const SITE = {
   adsenseClient: '',                    // e.g. 'ca-pub-1234567890123456': paste it right after AdSense sign-up, before "Request review" (adds the meta tag, ad script and ads.txt line)
   updated: '2026-12-07',
   // YouTube channel per language: paste each new channel's address here; a language left empty uses the main channel.
-  youtubeByLang: { ta: 'https://www.youtube.com/@rasivani.official', te: '', en: '', hi: 'https://www.youtube.com/@RasiVani-hindi' },
-  social: { youtube: 'https://www.youtube.com/@rasivani.official', facebook: 'https://www.facebook.com/rasivani.official', x: 'https://x.com/rasivani_off', sharechat: 'https://sharechat.com/profile/rasivani' }
+  youtubeByLang: { ta: 'https://www.youtube.com/@rasivani.official', te: 'https://www.youtube.com/channel/UCPW0rOWE95Fut6k1c_H4yMg', en: 'https://www.youtube.com/channel/UCZ61TWmgl1IcwT5lh_g1vHw', hi: 'https://www.youtube.com/@RasiVani-hindi' },
+  social: { youtube: 'https://www.youtube.com/@rasivani.official', facebook: 'https://www.facebook.com/rasivani.official', x: 'https://x.com/rasivani_off', pinterest: 'https://www.pinterest.com/rasivaniofficial/', sharechat: 'https://sharechat.com/profile/rasivani' }
 };
 // ========================================
 
@@ -37,6 +37,7 @@ const MYSTAR = await import('./mystar.mjs');
 const BABY = await import('./babynames.mjs');
 const REVIEWS = await import('./reviews.mjs');
 const HERITAGE = await import('./heritage.mjs');
+const BRAND = await import('./brand.mjs');
 // Written guide under each free tool (content/tool-guides/<lang>.mjs). AdSense and Google treat a tool page with only a
 // form as thin, so each one explains what it calculates, how to read it, and links the matching blog guides.
 const GUIDES = {};
@@ -177,7 +178,7 @@ export function layout({ page, file, title, description, body, scripts = true, b
   })}</script>` : '';
   const siteLd = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: SITE.name, alternateName: 'RasiVani Jathagam & Rasi Palan', url: `${SITE.url}/`, inLanguage: LANG_CODES, publisher: { '@id': `${SITE.url}/#org` } },
-    { '@type': 'Organization', '@id': `${SITE.url}/#org`, name: SITE.name, url: `${SITE.url}/`, email: SITE.email, logo: `${SITE.url}/icons/icon-512.png`, sameAs: [...new Set([...Object.values(SITE.social), ...Object.values(SITE.youtubeByLang)].filter(Boolean))] }
+    { '@type': 'Organization', '@id': `${SITE.url}/#org`, name: SITE.name, url: `${SITE.url}/`, email: SITE.email, logo: `${SITE.url}/icons/icon-512.png`, sameAs: [...new Set([...Object.values(SITE.social), ...Object.values(SITE.youtubeByLang), ...BRAND.CHANNELS.map((c) => c.url), ...Object.values(BRAND.PROFILES)].filter(Boolean))] }
   ] })}</script>`;
   const langLinks = I18N.LANGS.map((l) => `<a href="${langMap ? (langMap[l.code] || `rasi-palan/${l.code}/`) : page === 'blog' && BLOG_LABEL[l.code] ? `blog/${l.code}/${/^blog\/[a-z]{2}\/[^/]+\//.test(file) ? file.split('/')[2] + '/' : ''}` : page === 'palan' ? `rasi-palan/${l.code}/` : toolHref(l.code, TOOL_FILES.includes(file.replace(/^[a-z]{2}\//, '')) ? file.replace(/^[a-z]{2}\//, '') : 'index.html')}" hreflang="${l.code}" lang="${l.code}">${l.name}</a>`).join('');
   // Any page below the root gets <base href="/">, not "../../": some crawlers ignore relative bases and
@@ -215,7 +216,7 @@ ${body}
 </main>
 <footer class="site-foot"><div class="wrap">
   <p class="disclaimer" data-i18n="disclaimer"></p>
-  <nav class="foot-social" aria-label="RasiVani on social media">${Object.entries({ YouTube: SITE.youtubeByLang[lang] || SITE.social.youtube, Instagram: SITE.social.instagram, Facebook: SITE.social.facebook, X: SITE.social.x, ShareChat: SITE.social.sharechat }).filter(([, u]) => u).map(([n, u]) => `<a href="${u}" rel="me noopener" target="_blank">${n}</a>`).join('')}</nav>
+  ${BRAND.followNav(lang)}
   ${popularLinks(lang, (EXTRA[lang] || []).map(([href]) => `href="${href}"`).join('') + EXTRAS.footLinks(lang) + FUN.footLinks(lang) + BABY.footLinks(lang))}
   <nav class="foot-langs" aria-label="Languages">${langLinks}</nav>
   <div class="foot-links">${BLOG_LABEL[lang] ? `<a href="blog/${lang}/">${escText(BLOG_LABEL[lang])}</a>` : ''}${(EXTRA[lang] || []).map(([href, label]) => `<a href="${href}">${escText(label)}</a>`).join('')}${EXTRAS.footLinks(lang)}${FUN.footLinks(lang)}${BABY.footLinks(lang)}${REVIEWS.footLinks(lang)}<a href="about" data-keep-lang data-i18n="about"></a><a href="privacy" data-keep-lang data-i18n="privacy"></a><a href="contact" data-keep-lang data-i18n="contact"></a><a href="terms" data-keep-lang data-paid>Terms</a><a href="refund" data-keep-lang data-paid>Refunds</a><span>© ${SITE.updated.slice(0, 4)} ${SITE.name}</span></div>
@@ -396,6 +397,7 @@ const policyContact = `<p><strong>${SITE.seller}</strong><br>${SITE.address}<br>
 
 prose('about.html', 'About', `<h1>About ${SITE.name}</h1>
 <p>${SITE.name} (“light of your horoscope”) is a free Vedic astrology site for families across India and the diaspora. It makes a jathagam (birth chart), checks marriage porutham, and shows the daily panchangam in ten Indian languages.</p>
+<p>Our channels and pages in every language: <a href="about-rasivani/ta/">தமிழ்</a> · <a href="about-rasivani/te/">తెలుగు</a> · <a href="about-rasivani/hi/">हिन्दी</a> · <a href="about-rasivani/en/">English</a>.</p>
 <h2>How the calculations work</h2>
 <p>All calculations run inside your browser. Planet positions come from standard astronomical formulas (Jean Meeus’ lunar theory and NASA JPL orbital elements), converted to the sidereal zodiac with the Lahiri (Chitrapaksha) ayanamsa used by the Indian government’s Rashtriya Panchang. Rahu and Ketu use the mean node. The Moon is accurate to about one arc-minute, which is enough to fix the rasi and nakshatra except in rare births right at a boundary.</p>
 <p>Marriage matching uses the ten traditional South Indian poruthams (Dina, Gana, Mahendra, Stree Deergha, Yoni, Rasi, Rasi Adhipati, Vasya, Rajju, Vedha). Rajju and Vedha are treated as essential, as most astrologers do.</p>
@@ -501,7 +503,8 @@ const FUN_BUILT = FUN.buildFun({ SITE, layout, write });
 const BABY_BUILT = BABY.buildBabyNames({ SITE, layout, write });
 const REVIEWS_BUILT = REVIEWS.buildReviews({ SITE, layout, write });
 const HERITAGE_BUILT = await HERITAGE.buildHeritage({ SITE, layout, write });
-export const STATIC_PAGES = [...LANG_CODES.flatMap((l) => TOOL_FILES.map((f) => toolHref(l, f).replace(/^\.\/$/, ''))), 'reports', 'about', 'privacy', 'contact', 'terms', 'refund', ...EXTRA_BUILT.urls, ...FUN_BUILT.urls, ...BABY_BUILT.urls, ...REVIEWS_BUILT.urls, ...HERITAGE_BUILT.urls];
+const ABOUT_BUILT = BRAND.buildAbout({ SITE, layout, write });
+export const STATIC_PAGES = [...LANG_CODES.flatMap((l) => TOOL_FILES.map((f) => toolHref(l, f).replace(/^\.\/$/, ''))), 'reports', 'about', 'privacy', 'contact', 'terms', 'refund', ...EXTRA_BUILT.urls, ...FUN_BUILT.urls, ...BABY_BUILT.urls, ...REVIEWS_BUILT.urls, ...HERITAGE_BUILT.urls, ...ABOUT_BUILT.urls];
 const pages = STATIC_PAGES;
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

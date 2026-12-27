@@ -962,3 +962,6 @@ main > .crumbs a { color: var(--kumkum); text-decoration: underline; text-underl
 .heritage-soon { padding: 12px 14px; border-radius: var(--radius); background: var(--gold-soft); }
 .heritage-visit th { text-align: left; white-space: nowrap; vertical-align: top; }
 @media (max-width: 560px) { .heritage-visit th { white-space: normal; } }
+.foot-social strong { color: inherit; font-weight: 600; width: 100%; }
+.brand-channels { list-style: none; padding: 0; }
+.brand-channels li { padding: 10px 0; border-bottom: 1px solid var(--line); }
