@@ -21,6 +21,7 @@ window.kSched=async(o)=>{kS={step:'find',id:o.id};try{
  (sc.querySelector('#time-of-day-trigger')||ti).click();await sl(1000);
  const opt=[...document.querySelectorAll('tp-yt-paper-item')].find(i=>i.offsetParent&&i.innerText.replace(/\s/g,'')===o.time.replace(/\s/g,''));
  if(!opt)throw new Error('time option missing');opt.scrollIntoView({block:'center'});opt.click();await sl(800);
+ {const b=[...sc.querySelectorAll('ytcp-button, button, ytcp-dropdown-trigger, [role=button]')].find(x=>/Time zone|GMT/i.test(x.innerText)&&x.offsetParent);if(b&&!/GMT\+0530/.test(sc.innerText)){b.click();await sl(1000);const it=[...document.querySelectorAll('tp-yt-paper-item')].find(i=>i.offsetParent&&/GMT\+0530\) Local Time/.test(i.innerText));it&&it.click();await sl(800)}}
  kS.set=sc.innerText.replace(/\s+/g,' ').slice(0,160)+' | '+[...sc.querySelectorAll('input')].map(i=>i.value).join(',');
  kS.title=(d.querySelector('#dialog-title, .dialog-title, h1')||{}).innerText;
  kS.step='set';
