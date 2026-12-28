@@ -56,6 +56,8 @@ export const LANG_CODES = I18N.LANGS.map((l) => l.code);
 const ADS_OFF_LANGS = ['or'];
 export const adsenseHead = (lang) => SITE.adsenseClient
   ? `\n<meta name="google-adsense-account" content="${SITE.adsenseClient}">${ADS_OFF_LANGS.includes(lang) ? '' : `\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}" crossorigin="anonymous"></script>`}` : '';
+// Pinterest website claim (account @rasivaniofficial): Pinterest reads this tag on the home page only.
+const PINTEREST_VERIFY = '\n<meta name="p:domain_verify" content="b40715c465266f6584bc50473119b0b3"/>';
 // Google Analytics: one tag per page; js/analytics.js does the rest (consent, clean addresses, events). Pages that no
 // generator rewrites (old rasi palan days) are stamped by stampAnalytics() at the end of tools/daily.mjs.
 export const analyticsHead = () => SITE.gaId ? `\n<script async id="rv-ga" src="/${asset('js/analytics.js')}" data-ga="${SITE.gaId}"></script>` : '';
@@ -202,7 +204,7 @@ export function layout({ page, file, title, description, body, scripts = true, b
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="${asset('css/style.css')}">
-${siteLd}${jsonld}${head}${adsense}${analyticsHead()}
+${siteLd}${jsonld}${head}${adsense}${lang === 'en' && file === 'index.html' ? PINTEREST_VERIFY : ''}${analyticsHead()}
 </head>
 <body data-page="${page}" data-lang="${lang}" data-support="${SITE.email}"${fixed ? ' data-fixed="1"' : ''}${langMap ? ` data-alt="${escAttr(JSON.stringify(langMap))}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
