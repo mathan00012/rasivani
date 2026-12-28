@@ -3,9 +3,10 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
 window.kS={};
 // open draft by video id from the content list, then schedule
 window.kSched=async(o)=>{kS={step:'find',id:o.id};try{
- let row;for(let i=0;i<30;i++){row=[...document.querySelectorAll('ytcp-video-row')].find(r=>r.innerHTML.includes(o.id));if(row)break;await sl(500)}
+ let d0=null;for(let i=0;i<10;i++){d0=document.querySelector('ytcp-uploads-dialog');if(d0&&d0.offsetParent&&d0.querySelector('#next-button'))break;d0=null;await sl(500)}
+ if(!d0){let row;for(let i=0;i<30;i++){row=[...document.querySelectorAll('ytcp-video-row')].find(r=>r.innerHTML.includes(o.id));if(row)break;await sl(500)}
  if(!row)throw new Error('row not found');
- const btn=[...row.querySelectorAll('ytcp-button, button')].find(b=>/Edit draft/i.test(b.innerText));if(!btn)throw new Error('no edit draft button: '+row.innerText.slice(0,80));btn.click();
+ const btn=[...row.querySelectorAll('ytcp-button, button')].find(b=>/Edit draft/i.test(b.innerText));if(!btn)throw new Error('no edit draft button: '+row.innerText.slice(0,80));btn.click();}
  let d;for(let i=0;i<40;i++){d=document.querySelector('ytcp-uploads-dialog');if(d&&d.querySelector('#next-button')&&d.offsetParent!==null)break;await sl(500)}
  await sl(2000);kS.step='steps';
  for(let i=0;i<3;i++){const st=d.querySelector('#second-container');if(st&&st.offsetParent)break;d.querySelector('#next-button').click();await sl(1500)}
